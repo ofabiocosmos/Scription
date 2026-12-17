@@ -3,8 +3,8 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
-const W = 390;
-const H = 844;
+const W = 402;
+const H = 874;
 const PAD = 12;
 
 /**
@@ -28,8 +28,8 @@ export function DeviceFrame({ children }: { children: React.ReactNode }) {
       className="h-dvh w-full bg-[#d4d4d4] md:flex md:items-center md:justify-center"
       style={{ "--s": scale } as React.CSSProperties}
     >
-      <div className="h-full w-full md:h-[calc(868px*var(--s))] md:w-[calc(414px*var(--s))]">
-        <div className="h-full w-full md:h-[868px] md:w-[414px] md:origin-top-left md:scale-(--s) md:rounded-[60px] md:bg-[#0f0f0f] md:p-3 md:shadow-[0_30px_80px_rgba(0,0,0,0.22)]">
+      <div className="h-full w-full md:h-[calc(898px*var(--s))] md:w-[calc(426px*var(--s))]">
+        <div className="h-full w-full md:h-[898px] md:w-[426px] md:origin-top-left md:scale-(--s) md:rounded-[60px] md:bg-[#0f0f0f] md:p-3 md:shadow-[0_30px_80px_rgba(0,0,0,0.22)]">
           <div className="relative h-full w-full overflow-hidden md:rounded-[48px]">
             <TapArea>{children}</TapArea>
             <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-3 z-50 hidden h-[30px] w-[110px] -translate-x-1/2 rounded-full bg-black md:block" />

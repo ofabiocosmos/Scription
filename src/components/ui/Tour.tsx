@@ -37,7 +37,7 @@ export function Tour({ step }: { step: number }) {
   const { dispatch } = useStore();
   const ref = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState<Box | null>(null);
-  const [height, setHeight] = useState(844);
+  const [height, setHeight] = useState(874);
   const s = STEPS[step];
   const last = step === STEPS.length - 1;
   const close = () => dispatch({ type: "tour", step: null });

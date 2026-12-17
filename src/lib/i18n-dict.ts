@@ -513,4 +513,10 @@ export const DICT: Record<string, Entry> = {
   "{plan} · dia {d}": e("{plan} · day {d}", "{plan} · día {d}"),
   "Individual": e("Individual", "Individual"),
   "Excluir aqui não cancela no {name}.": e("Deleting here doesn't cancel {name}.", "Eliminar aquí no cancela {name}."),
+  // Onboarding (direção A)
+  "Pular": e("Skip", "Saltar"),
+  "Entre para começar": e("Sign in to start", "Entra para empezar"),
+  "Toque para pular": e("Tap to skip", "Toca para saltar"),
+  "Suas assinaturas, sob controle.": e("Your subscriptions, under control.", "Tus suscripciones, bajo control."),
+  "Passo {a} de {b}": e("Step {a} of {b}", "Paso {a} de {b}"),
 };

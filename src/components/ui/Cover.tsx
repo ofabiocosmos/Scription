@@ -2,11 +2,11 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef } from "react";
-import { RING_PATH } from "./Mark";
+import { BAR } from "./Mark";
 import { t } from "@/lib/i18n";
 
 /**
- * Capa da primeira abertura: o anel se desenha, o ponto aparece e entra o nome.
+ * Capa da primeira abertura: a barra do logo se preenche, um pedaço por vez, e entra o nome.
  * Passa sozinha em ~2 s; um toque (ou Enter/Espaço) pula. Com "reduzir movimento", só aparece e some.
  */
 export function Cover({ onDone }: { onDone: () => void }) {
@@ -36,36 +36,32 @@ export function Cover({ onDone }: { onDone: () => void }) {
       className="absolute inset-0 z-50 flex cursor-pointer flex-col items-center justify-center bg-brand text-on-brand outline-none"
       exit={{ opacity: 0, transition: { duration: 0.35 } }}
     >
-      <svg width={120} height={120} viewBox="0 0 120 120" aria-hidden="true">
-        <motion.path
-          d={RING_PATH}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={12}
-          strokeLinecap="round"
-          initial={{ pathLength: reduce ? 1 : 0 }}
-          animate={{ pathLength: 1 }}
-          transition={{ duration: 0.8, ease: [0.65, 0, 0.35, 1] }}
-        />
-        <motion.circle
-          cx={85}
-          cy={35}
-          r={8}
-          fill="var(--accent)"
-          style={{ transformBox: "fill-box", transformOrigin: "center" }}
-          initial={{ scale: 0, opacity: reduce ? 1 : 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={reduce ? { duration: 0 } : { delay: 0.78, type: "spring", stiffness: 600, damping: 14 }}
-        />
+      <svg width={110} height={110} viewBox="0 0 24 24" aria-hidden="true">
+        {BAR.map((p, i) => (
+          <g key={p.x}>
+            <rect x={p.x} y={6.5} width={p.w} height={11} rx={p.r} fill="currentColor" opacity={0.25} />
+            <motion.rect
+              x={p.x}
+              y={6.5}
+              width={p.w}
+              height={11}
+              rx={p.r}
+              fill="currentColor"
+              initial={{ opacity: reduce ? 1 : 0 }}
+              animate={{ opacity: 1 }}
+              transition={reduce ? { duration: 0 } : { delay: 0.1 + i * 0.25, duration: 0.25 }}
+            />
+          </g>
+        ))}
       </svg>
-      <motion.span className="t-title-lg mt-6 tracking-[-0.02em]" {...rise(0.9)}>
+      <motion.span className="mt-5 text-[34px] font-black leading-tight tracking-[-0.03em]" {...rise(0.9)}>
         Scription
       </motion.span>
       <motion.span className="t-body mt-1 opacity-75" {...rise(1.0)}>
-        Suas assinaturas, sob controle.
+        {t("Suas assinaturas, sob controle.")}
       </motion.span>
       <motion.span className="t-caption absolute bottom-12 opacity-75" {...rise(1.2)}>
-        Toque para pular
+        {t("Toque para pular")}
       </motion.span>
     </motion.button>
   );

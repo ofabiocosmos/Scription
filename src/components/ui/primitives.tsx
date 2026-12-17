@@ -47,16 +47,13 @@ export function Button({
   className = "",
   ...rest
 }: React.ComponentProps<"button"> & { variant?: ButtonStyle }) {
+  // Principal: bloco escuro de 48 com raio 14. Secundário e destrutivo: só texto, sem caixa.
   const look =
-    variant === "primary"
-      ? "bg-action text-on-action"
-      : variant === "destructive"
-        ? "border border-divider bg-card text-danger"
-        : "border border-divider bg-card text-text";
+    variant === "primary" ? "bg-action text-on-action" : variant === "destructive" ? "text-danger" : "text-text";
   return (
     <button
       type="button"
-      className={`t-button inline-flex h-[52px] cursor-pointer items-center justify-center gap-2 rounded-full px-6 disabled:cursor-not-allowed disabled:opacity-40 ${press} ${look} ${className}`}
+      className={`t-button inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-[14px] px-6 disabled:cursor-not-allowed disabled:opacity-40 ${press} ${look} ${className}`}
       {...rest}
     />
   );
@@ -69,21 +66,27 @@ export function IconButton({
   className = "",
   ...rest
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & { icon: LucideIcon; label: string; variant?: "action" | "surface" | "ghost" }) {
-  const look =
-    variant === "action"
-      ? "bg-action text-on-action"
-      : variant === "surface"
-        ? "border border-border-card bg-card text-text shadow-card"
-        : "text-text";
+  // Sem círculo: área de toque de 44, só o ícone de 22. `variant` fica por compatibilidade.
+  void variant;
   return (
     <button
       type="button"
       aria-label={label}
-      className={`inline-flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-full ${press} ${look} ${className}`}
+      className={`inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-[12px] text-text disabled:cursor-not-allowed disabled:opacity-40 ${press} ${className}`}
       {...rest}
     >
-      <Icon size={24} strokeWidth={1.75} aria-hidden="true" />
+      <Icon size={22} strokeWidth={1.75} aria-hidden="true" />
     </button>
+  );
+}
+
+/** Ponto de 5px embaixo do item escolhido (chips, seletores e barra de navegação). */
+export function SelectedDot({ on, className = "bottom-0.5" }: { on: boolean; className?: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`absolute left-1/2 size-[5px] -translate-x-1/2 rounded-full bg-accent transition-opacity duration-200 ${on ? "opacity-100" : "opacity-0"} ${className}`}
+    />
   );
 }
 
@@ -92,11 +95,14 @@ export function Chip({ selected, className = "", ...rest }: React.ButtonHTMLAttr
     <button
       type="button"
       aria-pressed={selected}
-      className={`t-strong h-11 cursor-pointer rounded-full px-4 ${press} ${
-        selected ? "bg-action text-on-action" : "border border-divider bg-card text-text"
+      className={`relative h-11 cursor-pointer px-3 text-[15px] leading-5 ${press} ${
+        selected ? "font-semibold text-text" : "font-medium text-text-2"
       } ${className}`}
       {...rest}
-    />
+    >
+      {rest.children}
+      <SelectedDot on={selected} />
+    </button>
   );
 }
 
@@ -123,7 +129,7 @@ export function Segmented<T extends string>({
       <span id={id} className={showLabel ? "t-strong text-text" : "sr-only"}>
         {label}
       </span>
-      <div role="radiogroup" aria-labelledby={id} className="flex gap-1 rounded-full bg-subtle p-1">
+      <div role="radiogroup" aria-labelledby={id} className="flex gap-1">
         {options.map((o) => {
           const on = o.value === value;
           return (
@@ -133,11 +139,12 @@ export function Segmented<T extends string>({
               role="radio"
               aria-checked={on}
               onClick={() => onChange(o.value)}
-              className={`t-strong h-11 flex-1 cursor-pointer rounded-full transition-colors duration-200 ${
-                on ? "bg-card text-text shadow-card" : "text-text-2"
+              className={`relative h-11 flex-1 cursor-pointer text-[15px] leading-5 transition-colors duration-200 ${
+                on ? "font-semibold text-text" : "font-medium text-text-2"
               }`}
             >
               {o.label}
+              <SelectedDot on={on} />
             </button>
           );
         })}
@@ -168,7 +175,7 @@ export function Toggle({ checked, onChange, label }: { checked: boolean; onChang
   );
 }
 
-const fieldBox = "field flex h-[52px] items-center gap-2 rounded-md border border-divider bg-card px-4";
+const fieldBox = "field flex h-12 items-center gap-2 rounded-[14px] border border-divider bg-card px-4";
 
 export function TextField({
   label,

@@ -3,7 +3,7 @@
 import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 import { money, monthlyValue, serviceColor, type Subscription } from "@/lib/data";
-import { RING_PATH } from "./Mark";
+import { Mark } from "./Mark";
 import { t } from "@/lib/i18n";
 
 // Último total e últimas proporções mostrados no Painel. A inclusão ou exclusão acontece em outra tela; ao voltar,
@@ -83,7 +83,7 @@ export function SpendStrip({ subs }: { subs: Subscription[] }) {
   );
 }
 
-/** Três cartões na diagonal de 14° da abertura, com o Anel no meio. Usado nas telas vazias. */
+/** Três cartões na diagonal de 14° da abertura, com a marca no meio. Usado nas telas vazias. */
 export function DiagonalArt() {
   const tile = "absolute size-[52px] rotate-[14deg] rounded-[14px] shadow-card";
   return (
@@ -91,10 +91,7 @@ export function DiagonalArt() {
       <span className={`${tile} left-1 top-2 border border-border-card bg-card`} />
       <span className={`${tile} right-1 top-2 border border-border-card bg-card`} />
       <span className={`${tile} left-1/2 top-1 flex -translate-x-1/2 items-center justify-center bg-brand text-on-brand`}>
-        <svg width={28} height={28} viewBox="0 0 120 120">
-          <path d={RING_PATH} fill="none" stroke="currentColor" strokeWidth={13} strokeLinecap="round" />
-          <circle cx={85} cy={35} r={9} fill="var(--accent)" />
-        </svg>
+        <Mark size={28} />
       </span>
     </span>
   );

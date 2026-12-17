@@ -29,7 +29,7 @@ export function Dashboard() {
   const weekSum = week.reduce((tot, s) => tot + myPrice(s), 0);
 
   const pill =
-    "t-strong inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-subtle px-3 text-text transition-transform duration-150 active:scale-[0.97] motion-reduce:active:scale-100";
+    "t-strong inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-[12px] px-3 text-text transition-transform duration-150 active:scale-[0.97] motion-reduce:active:scale-100";
 
   return (
     <>

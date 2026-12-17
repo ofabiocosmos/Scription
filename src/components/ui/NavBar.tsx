@@ -1,7 +1,7 @@
 "use client";
 
 import { CalendarDays, LayoutGrid, List, Newspaper, SlidersHorizontal } from "lucide-react";
-import { motion } from "motion/react";
+import { SelectedDot } from "@/components/ui/primitives";
 import { t } from "@/lib/i18n";
 import { useRouter } from "@/lib/store";
 
@@ -13,7 +13,7 @@ const ITEMS = [
   { path: "/ajustes", label: "Ajustes", icon: SlidersHorizontal },
 ];
 
-/** Barra flutuante: ícone + texto em todos os itens; a tela atual tem aria-current. */
+/** Barra flutuante: ícone + texto em todos os itens; a tela atual fica em tinta forte com o ponto embaixo e tem aria-current. */
 export function NavBar({ active }: { active: string }) {
   const { go } = useRouter();
   return (
@@ -39,19 +39,11 @@ export function NavBar({ active }: { active: string }) {
               e.preventDefault();
               go(path, "tab");
             }}
-            className="flex h-16 flex-1 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg"
+            className="relative flex h-16 flex-1 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg"
           >
-            <span className="relative flex size-11 items-center justify-center">
-              {on && (
-                <motion.span
-                  layoutId="nav-pill"
-                  className="absolute inset-0 rounded-full bg-subtle"
-                  transition={{ type: "spring", stiffness: 500, damping: 40 }}
-                />
-              )}
-              <Icon size={24} strokeWidth={1.75} aria-hidden="true" className={`relative ${on ? "text-text" : "text-text-2"}`} />
-            </span>
-            <span className={`t-nav ${on ? "text-text" : "text-text-2"}`}>{t(label)}</span>
+            <Icon size={22} strokeWidth={on ? 2 : 1.75} aria-hidden="true" className={on ? "text-text" : "text-text-2"} />
+            <span className={`t-nav ${on ? "font-semibold text-text" : "text-text-2"}`}>{t(label)}</span>
+            <SelectedDot on={on} className="bottom-0" />
           </a>
         );
       })}

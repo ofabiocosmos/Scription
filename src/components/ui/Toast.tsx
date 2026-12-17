@@ -45,7 +45,7 @@ export function Toast({
       <button
         type="button"
         onClick={onAction}
-        className="t-strong h-11 shrink-0 cursor-pointer rounded-full px-3 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-action"
+        className="t-strong h-11 shrink-0 cursor-pointer rounded-[10px] px-3 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-action"
       >
         {action}
       </button>

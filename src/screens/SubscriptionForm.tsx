@@ -4,7 +4,7 @@ import { Bell, ChevronLeft, Gift, Minus, Plus, Users } from "lucide-react";
 import { useState } from "react";
 import { SettingsRow } from "@/components/ui/blocks";
 import { Logo } from "@/components/ui/Logo";
-import { Button, Checkbox, Divider, IconButton, Segmented, SelectField, TextField, Toggle } from "@/components/ui/primitives";
+import { Button, Checkbox, Divider, IconButton, Segmented, SelectedDot, SelectField, TextField, Toggle } from "@/components/ui/primitives";
 import {
   brl,
   CATEGORIES,
@@ -365,11 +365,12 @@ export function SubscriptionForm({
                     type="button"
                     aria-pressed={reminderDays === d}
                     onClick={() => setReminderDays(d)}
-                    className={`t-caption h-11 cursor-pointer rounded-full px-4 font-medium transition-colors ${
-                      reminderDays === d ? "bg-action text-on-action" : "bg-subtle text-text"
+                    className={`relative h-11 cursor-pointer px-3 text-[15px] leading-5 transition-colors ${
+                      reminderDays === d ? "font-semibold text-text" : "font-medium text-text-2"
                     }`}
                   >
                     {d === 0 ? t("No dia") : plural(d, "1 dia", "{n} dias")}
+                    <SelectedDot on={reminderDays === d} />
                   </button>
                 ))}
               </div>
@@ -504,14 +505,13 @@ function Stepper({
           icon={Minus}
           label={t("Diminuir")}
           variant="ghost"
-          className="size-11 bg-subtle disabled:opacity-40"
           disabled={value <= min}
           onClick={() => onChange(value - 1)}
         />
         <span className="t-number w-6 text-center text-text" aria-live="polite" aria-label={valueText ? `${label}: ${valueText}` : `${label}: ${value}`}>
           {value}
         </span>
-        <IconButton icon={Plus} label={t("Aumentar")} variant="ghost" className="size-11 bg-subtle" disabled={value >= max} onClick={() => onChange(value + 1)} />
+        <IconButton icon={Plus} label={t("Aumentar")} variant="ghost" disabled={value >= max} onClick={() => onChange(value + 1)} />
       </div>
     </div>
   );

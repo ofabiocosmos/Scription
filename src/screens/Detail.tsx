@@ -237,7 +237,7 @@ function ConfirmDelete({ name, onCancel, onConfirm }: { name: string; onCancel: 
         exit={{ opacity: 0, y: 24, transition: { duration: 0.15 } }}
         transition={{ type: "spring", stiffness: 380, damping: 34 }}
       >
-        <span aria-hidden="true" className="flex size-12 items-center justify-center rounded-full bg-subtle text-danger">
+        <span aria-hidden="true" className="flex size-12 items-center justify-center text-danger">
           <Trash2 size={24} strokeWidth={1.75} />
         </span>
         <h2 id="del-title" className="t-title-md text-text">

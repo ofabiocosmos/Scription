@@ -1,74 +1,52 @@
 "use client";
 
-import { Check, ChevronLeft, Pencil, Trash2, TrendingUp } from "lucide-react";
-import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform, type Variants } from "motion/react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { Logo } from "@/components/ui/Logo";
 import { Mark, ProgressMark } from "@/components/ui/Mark";
 import { Button, IconButton, TextField } from "@/components/ui/primitives";
-import { money, monthName } from "@/lib/data";
 import { LANGS, t } from "@/lib/i18n";
 import { ONBOARDED_KEY, useRouter, useStore, type Profile } from "@/lib/store";
 
-/* Colagem diagonal das boas-vindas (decorativa): 25 marcas diferentes, nenhuma repetida. */
-const COLLAGE: [string, string][][] = [
-  [["tidal", "Tidal"], ["netflix", "Netflix"], ["spotify", "Spotify"], ["disney", "Disney+"], ["chatgpt", "ChatGPT"]],
-  [["crunchyroll", "Crunchyroll"], ["applemusic", "Apple Music"], ["max", "HBO Max"], ["claude", "Claude"], ["xbox", "Xbox"]],
-  [["notion", "Notion"], ["playstation", "PlayStation"], ["appletv", "Apple TV+"], ["smartfit", "Smart Fit"], ["deezer", "Deezer"]],
-  [["icloud", "iCloud+"], ["duolingo", "Duolingo"], ["dropbox", "Dropbox"], ["youtubemusic", "YouTube Music"], ["ifood", "iFood"]],
-  [["perplexity", "Perplexity"], ["primevideo", "Prime Video"], ["paramountplus", "Paramount+"], ["globoplay", "Globoplay"], ["midjourney", "Midjourney"]],
-];
+/**
+ * Onboarding (direção A): idioma, quatro passos que alternam escuro e claro, e o login preto.
+ * Não há acesso de convidado: o app só abre com conta. Cada passo tem uma arte feita só de barras,
+ * a mesma forma do logo (cada barra é um serviço).
+ */
 
-function Collage() {
-  return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[400px] overflow-hidden">
-      {/* Centro da grade em (195, 190), girada 14° como no Figma. */}
-      <div className="absolute left-1/2 top-[190px] flex -translate-x-1/2 -translate-y-1/2 rotate-[-14deg] flex-col gap-[18px]">
-        {COLLAGE.map((row, r) => (
-          <div key={r} className="flex gap-[18px]" style={{ paddingLeft: r % 2 ? 52 : 0, paddingRight: r % 2 ? 0 : 52 }}>
-            {row.map(([k, n], i) => (
-              <motion.span
-                key={k}
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ type: "spring", stiffness: 300, damping: 24, delay: 0.03 * (r + i) }}
-              >
-                <Logo logo={k} name={n} size={84} />
-              </motion.span>
-            ))}
-          </div>
-        ))}
-      </div>
-      <div className="absolute inset-x-0 bottom-0 h-40" style={{ background: "linear-gradient(to bottom, transparent, var(--app) 85%)" }} />
-    </div>
-  );
-}
-
-type Art = "form" | "notices" | "control";
-
-/** Cards do passo final: a pessoa aceita um por um (botão ou arrastar para o lado).
- *  Cada um mostra um pedaço real do app, com uma animação curta quando chega na frente. */
-const CARDS: { art: Art; title: string; body: string }[] = [
+type Tone = "dark" | "light";
+const STEPS: { title: string; body: string; tone: Tone; art: "all" | "data" | "notices" | "control" }[] = [
   {
-    art: "form",
+    tone: "dark",
+    art: "all",
+    title: "Todas as suas assinaturas num só lugar",
+    body: "Streaming, IA, academia e outros serviços: veja quanto gasta por mês e quando cada cobrança vence.",
+  },
+  {
+    tone: "light",
+    art: "data",
     title: "Seus dados ficam com você",
     body: "O Scription não pede senha do banco nem lê o seu cartão. Você digita só o que quiser acompanhar.",
   },
   {
+    tone: "dark",
     art: "notices",
     title: "Avisos antes de cobrar",
     body: "Escolha quantos dias antes quer ser lembrado. Também avisamos quando um preço ou plano muda.",
   },
   {
+    tone: "light",
     art: "control",
     title: "Você no controle",
     body: "Edite ou exclua qualquer inscrição quando quiser. Excluir aqui não cancela no serviço.",
   },
 ];
 
-/** Etapas da marca: o ponto anda pelo anel e completa a volta no último card. */
-const MARK_STEPS = 5;
-const CARD_STEP = 3;
+/* Cores fixas do onboarding: cada passo tem o seu fundo, independente do tema do app. */
+const TONE = {
+  dark: { bg: "#161616", ink: "#fafafa", muted: "#a3a3a3", line: "#2e2e2e", ctaBg: "#fafafa", ctaInk: "#161616" },
+  light: { bg: "#fafafa", ink: "#161616", muted: "#666666", line: "#e2e2e2", ctaBg: "#161616", ctaInk: "#ffffff" },
+} as const;
 
 /** Login simulado: o protótipo não fala com Apple nem Google. */
 const DEMO: Record<"apple" | "google", Profile> = {
@@ -76,74 +54,59 @@ const DEMO: Record<"apple" | "google", Profile> = {
   google: { name: "Lia Souza", email: "lia.souza@gmail.com", provider: "google" },
 };
 
-type Step = "idioma" | "inicio" | "entrar" | "email" | "cards";
-const ORDER: Step[] = ["idioma", "inicio", "entrar", "cards"];
+type Step = "idioma" | 0 | 1 | 2 | 3 | "entrar" | "email";
+const ORDER: Step[] = ["idioma", 0, 1, 2, 3, "entrar", "email"];
 
-/** Onboarding: idioma, boas-vindas, entrar e três cards para aceitar. Depois abre o Painel com o tour. */
 export function Welcome() {
   const { state, dispatch } = useStore();
   const { go } = useRouter();
   const [step, setStep] = useState<Step>("idioma");
   const [dir, setDir] = useState(1);
-  const [cardsDone, setCardsDone] = useState(0);
-  const [fromMark, setFromMark] = useState(0);
   const root = useRef<HTMLElement>(null);
 
   useEffect(() => {
     root.current?.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
   }, [step]);
 
-  const markOf = (s: Step) =>
-    s === "idioma" ? 0 : s === "inicio" ? 1 : s === "cards" ? Math.min(CARD_STEP + cardsDone, MARK_STEPS) : 2;
-  const mark = markOf(step);
-  const markEl = <ProgressMark step={mark} from={fromMark} steps={MARK_STEPS} />;
-
   const to = (s: Step) => {
-    setFromMark(mark);
-    if (s === "cards") setCardsDone(0);
-    setDir(ORDER.indexOf(s === "email" ? "cards" : s) >= ORDER.indexOf(step === "email" ? "entrar" : step) ? 1 : -1);
+    setDir(ORDER.indexOf(s) >= ORDER.indexOf(step) ? 1 : -1);
     setStep(s);
   };
-  const login = (profile: Profile | null) => {
+  const login = (profile: Profile) => {
     dispatch({ type: "profile", profile });
-    to("cards");
-  };
-  const finish = () => {
     window.localStorage.setItem(ONBOARDED_KEY, "1");
     go("/painel");
     dispatch({ type: "tour", step: 0 });
   };
 
-  const backTo: Partial<Record<Step, Step>> = { inicio: "idioma", entrar: "inicio", email: "entrar", cards: "entrar" };
-  const top = backTo[step] ? (
-    <div className="flex items-center justify-between">
-      <IconButton icon={ChevronLeft} label={t("Voltar")} variant="ghost" onClick={() => to(backTo[step]!)} />
-      <span className="flex size-12 items-center justify-center text-text">{markEl}</span>
-    </div>
-  ) : (
-    <span className="flex h-12 items-center text-text">{markEl}</span>
-  );
+  const tone: Tone = typeof step === "number" ? STEPS[step].tone : step === "entrar" ? "dark" : "light";
+  const c = TONE[tone];
 
   return (
-    <main ref={root} aria-label={t("Boas-vindas")} className="no-scrollbar absolute inset-0 overflow-y-auto overscroll-contain">
+    <main
+      ref={root}
+      aria-label={t("Boas-vindas")}
+      className="no-scrollbar absolute inset-0 overflow-y-auto overscroll-contain transition-colors duration-300"
+      style={{ background: c.bg, color: c.ink, ["--focus" as string]: c.ink }}
+    >
       <AnimatePresence initial={false} mode="wait" custom={dir}>
         <motion.div
-          key={step}
+          key={String(step)}
           initial={{ opacity: 0, x: 32 * dir }}
           animate={{ opacity: 1, x: 0, transition: { type: "spring", stiffness: 420, damping: 40 } }}
           exit={{ opacity: 0, transition: { duration: 0.12 } }}
-          className="relative flex min-h-full flex-col gap-3 px-4 pb-10 pt-[60px]"
+          className="relative flex min-h-full flex-col px-4 pb-[34px] pt-[62px]"
         >
-          {step === "inicio" && <Collage />}
-          {step !== "inicio" && top}
-
           {step === "idioma" && (
             <>
-              <h1 tabIndex={-1} className="t-title-lg pt-2 text-text outline-none">
-                {t("Escolha o idioma")}
-              </h1>
-              <p className="t-body text-text-2">{t("Dá para trocar depois no Perfil.")}</p>
-              <div role="radiogroup" aria-label={t("Idioma")} className="flex flex-col gap-2 pt-1">
+              <span className="flex h-11 items-center">
+                <ProgressMark step={0} steps={5} size={32} />
+              </span>
+              <Title>{t("Escolha o idioma")}.</Title>
+              <p className="pt-4 text-[15px] leading-[22px]" style={{ color: c.muted }}>
+                {t("Dá para trocar depois no Perfil.")}
+              </p>
+              <div role="radiogroup" aria-label={t("Idioma")} className="flex flex-col pt-8">
                 {LANGS.map((l) => {
                   const on = state.lang === l.value;
                   return (
@@ -154,87 +117,193 @@ export function Welcome() {
                       aria-checked={on}
                       lang={l.htmlLang}
                       onClick={() => dispatch({ type: "lang", lang: l.value })}
-                      className={`t-strong flex min-h-14 cursor-pointer items-center justify-between rounded-md bg-card px-4 text-left text-text transition-colors ${
-                        on ? "border-2 border-action" : "border border-border-card"
+                      className={`flex min-h-[60px] cursor-pointer items-center justify-between border-b text-left text-[17px] leading-6 transition-colors ${
+                        on ? "font-semibold" : "font-medium"
                       }`}
+                      style={{ borderColor: c.line, color: on ? c.ink : c.muted }}
                     >
                       {l.label}
                       <span
                         aria-hidden="true"
-                        className={`flex size-5 items-center justify-center rounded-full border-2 ${on ? "border-action" : "border-text-2"}`}
-                      >
-                        {on && <span className="size-2.5 rounded-full bg-action" />}
-                      </span>
+                        className="size-5 rounded-full border-2 transition-colors"
+                        style={on ? { background: c.ink, borderColor: c.ink } : { borderColor: "#8a8a8a" }}
+                      />
                     </button>
                   );
                 })}
               </div>
-              <div className="min-h-6 flex-1" aria-hidden="true" />
-              <Button onClick={() => to("inicio")}>{t("Continuar")}</Button>
+              <Spacer />
+              <Cta tone={tone} onClick={() => to(0)}>
+                {t("Continuar")}
+              </Cta>
             </>
           )}
 
-          {step === "inicio" && (
+          {typeof step === "number" && (
             <>
-              <div className="h-[316px]" aria-hidden="true" />
-              <span className="t-title-md relative flex items-center gap-2.5 text-text">
-                {markEl}
-                Scription
-              </span>
-              <h1 tabIndex={-1} className="t-title-lg relative text-text outline-none">
-                {t("Todas as suas assinaturas num só lugar")}
-              </h1>
-              <p className="t-body relative text-text-2">
-                {t("Streaming, IA, academia e outros serviços: veja quanto gasta por mês e quando cada cobrança vence.")}
+              <StepBar step={step} tone={tone} onSkip={step < STEPS.length - 1 ? () => to("entrar") : undefined} />
+              <Title>{t(STEPS[step].title)}.</Title>
+              <p className="max-w-[320px] pt-4 text-[15px] leading-[21px]" style={{ color: c.muted }}>
+                {t(STEPS[step].body)}
               </p>
-              <div className="min-h-6 flex-1" aria-hidden="true" />
-              <Button onClick={() => to("entrar")}>{t("Continuar")}</Button>
+              <div className="flex min-h-[200px] flex-1 items-end pb-[112px]" aria-hidden="true">
+                <Art kind={STEPS[step].art} tone={tone} />
+              </div>
+              <Cta tone={tone} onClick={() => to(step < STEPS.length - 1 ? ((step + 1) as Step) : "entrar")}>
+                {step < STEPS.length - 1 ? t("Próximo") : t("Começar")}
+              </Cta>
             </>
           )}
 
           {step === "entrar" && (
             <>
-              <h1 tabIndex={-1} className="t-title-lg pt-2 text-text outline-none">
-                {t("Entre para salvar suas inscrições")}
+              <span className="flex h-11 items-center gap-2" aria-hidden="true">
+                <Mark size={28} />
+                <span className="text-[22px] font-black tracking-[-0.03em]">Scription</span>
+              </span>
+              <h1 tabIndex={-1} className="pt-9 text-[44px] font-bold leading-[1.06] tracking-[-0.025em] outline-none">
+                {t("Entre para começar")}
               </h1>
-              <p className="t-body text-text-2">{t("Seus dados ficam na sua conta e aparecem em qualquer aparelho.")}</p>
-              <InsightsArt />
-              <button
-                type="button"
-                onClick={() => login(DEMO.apple)}
-                className="t-button inline-flex h-[52px] cursor-pointer items-center justify-center gap-2 rounded-full bg-brand px-6 text-on-brand transition-transform duration-150 active:scale-[0.97] motion-reduce:active:scale-100"
-              >
-                <AppleIcon />
-                {t("Continuar com Apple")}
-              </button>
-              <Button variant="secondary" onClick={() => login(DEMO.google)}>
-                <GoogleIcon />
-                {t("Continuar com Google")}
-              </Button>
-              <button type="button" onClick={() => to("email")} className="t-strong h-12 cursor-pointer rounded-full text-text">
-                {t("Continuar com e-mail")}
-              </button>
-              <button type="button" onClick={() => login(null)} className="t-strong h-12 cursor-pointer rounded-full text-text-2">
-                {t("Agora não")}
-              </button>
+              <span aria-hidden="true" className="mt-6 block h-px w-full" style={{ background: c.line }} />
+              <p className="max-w-[320px] pt-6 text-[15px] leading-[21px]" style={{ color: c.muted }}>
+                {t("Seus dados ficam na sua conta e aparecem em qualquer aparelho.")}
+              </p>
+              <Spacer />
+              <div className="flex flex-col gap-2">
+                <button type="button" onClick={() => login(DEMO.apple)} className={`${ctaBase} justify-center bg-[#fafafa] text-[#161616]`}>
+                  <AppleIcon />
+                  {t("Continuar com Apple")}
+                </button>
+                <button type="button" onClick={() => login(DEMO.google)} className={`${ctaBase} justify-center bg-[#262626] text-[#fafafa]`}>
+                  <GoogleIcon />
+                  {t("Continuar com Google")}
+                </button>
+                <button type="button" onClick={() => to("email")} className="h-12 cursor-pointer rounded-[14px] text-[16px] font-semibold text-[#fafafa]">
+                  {t("Continuar com e-mail")}
+                </button>
+              </div>
             </>
           )}
 
-          {step === "email" && <EmailLogin onDone={login} />}
-
-          {step === "cards" && (
-            <CardStack
-              done={cardsDone}
-              onAccept={() => {
-                setFromMark(mark);
-                setCardsDone((n) => n + 1);
-                if (cardsDone + 1 >= CARDS.length) window.setTimeout(finish, 260);
-              }}
-            />
+          {step === "email" && (
+            <>
+              <span className="-ml-3 flex">
+                <IconButton icon={ChevronLeft} label={t("Voltar")} onClick={() => to("entrar")} />
+              </span>
+              <EmailLogin onDone={login} />
+            </>
           )}
         </motion.div>
       </AnimatePresence>
     </main>
+  );
+}
+
+const ctaBase =
+  "inline-flex h-12 w-full cursor-pointer items-center gap-2 rounded-[14px] px-5 text-[16px] font-semibold transition-transform duration-150 active:scale-[0.98] motion-reduce:active:scale-100";
+
+function Title({ children }: { children: React.ReactNode }) {
+  return (
+    <h1 tabIndex={-1} className="pt-7 text-[44px] font-bold leading-[1.06] tracking-[-0.025em] outline-none [text-wrap:balance]">
+      {children}
+    </h1>
+  );
+}
+
+const Spacer = () => <div className="min-h-8 flex-1" aria-hidden="true" />;
+
+/** Botão principal do onboarding: bloco de 48 com raio 14, texto à esquerda e seta à direita. */
+function Cta({ tone, onClick, children }: { tone: Tone; onClick: () => void; children: React.ReactNode }) {
+  const c = TONE[tone];
+  return (
+    <button type="button" onClick={onClick} className={`${ctaBase} justify-between`} style={{ background: c.ctaBg, color: c.ctaInk }}>
+      {children}
+      <ChevronRight size={20} strokeWidth={2} aria-hidden="true" />
+    </button>
+  );
+}
+
+/** Contador e quatro traços de progresso, com Pular à direita. */
+function StepBar({ step, tone, onSkip }: { step: number; tone: Tone; onSkip?: () => void }) {
+  const c = TONE[tone];
+  return (
+    <div className="flex h-11 items-center gap-3">
+      <span className="w-6 text-[13px] font-semibold tabular-nums" aria-label={t("Passo {a} de {b}", { a: step + 1, b: STEPS.length })}>
+        {step + 1}/{STEPS.length}
+      </span>
+      <span className="flex flex-1 gap-1.5" aria-hidden="true">
+        {STEPS.map((_, i) => (
+          <span key={i} className="h-1 w-14 rounded-[2px] transition-opacity duration-300" style={{ background: c.ink, opacity: i <= step ? 1 : 0.2 }} />
+        ))}
+      </span>
+      {onSkip ? (
+        <button type="button" onClick={onSkip} className="-mr-2 h-11 cursor-pointer rounded-[10px] px-2 text-[14px] font-semibold">
+          {t("Pular")}
+        </button>
+      ) : (
+        <span className="w-11" aria-hidden="true" />
+      )}
+    </div>
+  );
+}
+
+/** Arte de cada passo: só barras, como o logo. Entram de baixo para cima, uma depois da outra. */
+function Art({ kind, tone }: { kind: (typeof STEPS)[number]["art"]; tone: Tone }) {
+  const reduce = useReducedMotion();
+  const grow = (i: number) =>
+    reduce
+      ? {}
+      : {
+          initial: { scaleY: 0.2, opacity: 0 },
+          animate: { scaleY: 1, opacity: 1 },
+          transition: { type: "spring" as const, stiffness: 260, damping: 24, delay: 0.1 + i * 0.07 },
+        };
+  const bar = (key: string | number, i: number, w: number, h: number, css: React.CSSProperties, r = 18) => (
+    <motion.span key={key} {...grow(i)} className="block shrink-0" style={{ width: w, height: h, borderRadius: r, ...css, ...(reduce ? {} : { transformOrigin: "50% 100%" }) }} />
+  );
+  const dashed = (ink: string): React.CSSProperties => ({ border: `1.5px dashed ${ink}`, opacity: 0.45 });
+
+  if (kind === "all") {
+    const fills = ["#fafafa", "#d4d4d4", "#a3a3a3", "#7a7a7a", "#555555", "#3d3d3d"];
+    const widths = [112, 72, 52, 36, 22, 14];
+    return <div className="flex gap-2">{widths.map((w, i) => bar(i, i, w, 120, { background: fills[i] }, Math.min(18, w / 2)))}</div>;
+  }
+  if (kind === "data") {
+    return (
+      <div className="flex gap-3">
+        {bar("a", 0, 160, 160, { background: TONE[tone].ink }, 24)}
+        {bar("b", 1, 96, 160, dashed(TONE[tone].ink), 22)}
+        {bar("c", 2, 44, 160, dashed(TONE[tone].ink), 16)}
+      </div>
+    );
+  }
+  if (kind === "notices") {
+    return (
+      <div className="relative pt-[88px]">
+        <motion.span
+          className="absolute left-[146px] top-0 flex items-center gap-2"
+          initial={reduce ? false : { opacity: 0, y: -8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.5, type: "spring", stiffness: 300, damping: 24 }}
+        >
+          <span className="size-[18px] rounded-full bg-[#fafafa]" />
+          <span className="text-[13px] font-semibold">{t("1 dia antes")}</span>
+        </motion.span>
+        <span className="absolute left-[154px] top-[8px] h-20 w-0.5 bg-[#fafafa]" />
+        <div className="flex gap-2">
+          {bar("a", 0, 150, 110, { background: "#fafafa" })}
+          {bar("b", 1, 80, 110, { background: "#a3a3a3" })}
+          {bar("c", 2, 34, 110, { background: "#555555" }, 14)}
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="flex gap-2">
+      {bar("a", 0, 150, 120, { background: TONE[tone].ink })}
+      {bar("b", 1, 80, 120, dashed(TONE[tone].ink))}
+      {bar("c", 2, 34, 120, { background: "#666666" }, 14)}
+    </div>
   );
 }
 
@@ -255,7 +324,7 @@ function EmailLogin({ onDone }: { onDone: (p: Profile) => void }) {
         if (!er.name && !er.email) onDone({ name: name.trim(), email: email.trim(), provider: "email" });
       }}
     >
-      <h1 tabIndex={-1} className="t-title-lg pt-2 text-text outline-none">
+      <h1 tabIndex={-1} className="pt-4 text-[32px] font-bold leading-[1.1] tracking-[-0.02em] text-text outline-none">
         {t("Entrar com e-mail")}
       </h1>
       <TextField label={t("Nome")} value={name} onChange={(e) => setName(e.target.value)} error={errors.name} autoComplete="name" />
@@ -270,278 +339,8 @@ function EmailLogin({ onDone }: { onDone: (p: Profile) => void }) {
         hint={t("Enviamos um link para confirmar.")}
       />
       <div className="min-h-6 flex-1" aria-hidden="true" />
-      <Button type="submit">{t("Continuar")}</Button>
+      <Button type="submit" className="w-full">{t("Continuar")}</Button>
     </form>
-  );
-}
-
-/** Arte do login: um pedaço dos Insights (total do mês, projeção e um aviso de reajuste). Decorativa. */
-function InsightsArt() {
-  const reduce = useReducedMotion();
-  const enter = (i: number) =>
-    reduce
-      ? {}
-      : {
-          initial: { opacity: 0, y: 16 },
-          animate: { opacity: 1, y: 0 },
-          transition: { type: "spring" as const, stiffness: 260, damping: 26, delay: 0.12 + i * 0.08 },
-        };
-  const segments: [string, number][] = [
-    ["#FFB800", 29],
-    ["#111111", 27],
-    ["#D97757", 25],
-    ["#E50914", 10],
-    ["#1DB954", 5],
-    ["#3693F3", 4],
-  ];
-  return (
-    <div aria-hidden="true" className="flex min-h-[276px] flex-1 items-center">
-      <div className="relative h-[268px] w-full">
-        <motion.div {...enter(0)} className="absolute left-0 top-0 flex w-[250px] flex-col gap-1.5 rounded-xl border border-border-card bg-card px-[18px] py-4 shadow-card">
-          <span className="t-caps text-text-2">{t("Total do mês")}</span>
-          <span className="flex items-baseline gap-1 text-text">
-            <span className="t-strong text-text-2">R$</span>
-            <span className="t-number-lg text-[32px] leading-10">{money(441.5)}</span>
-          </span>
-          <span className="flex gap-0.5">
-            {segments.map(([c, w]) => (
-              <span key={c} className="h-1.5 rounded-full" style={{ background: c, flexGrow: w, flexBasis: 0, minWidth: 4 }} />
-            ))}
-          </span>
-          <span className="t-caption text-text-2">{t("6 inscrições ativas")}</span>
-        </motion.div>
-        <motion.div {...enter(1)} className="absolute right-0 top-[96px] flex w-[200px] flex-col gap-2.5 rounded-xl border border-border-card bg-card px-4 py-3.5 shadow-card">
-          <span className="t-caps text-text-2">{t("Projeção · 12 meses")}</span>
-          <span className="t-number-lg text-[20px] text-text">R$ {money(5358)}</span>
-          <span className="flex h-[50px] items-end gap-1.5">
-            {[44, 50, 44, 44, 44, 44].map((h, i) => (
-              <span
-                key={i}
-                className={`flex-1 rounded-[6px] ${i === 1 ? "bg-accent" : "bg-text"}`}
-                style={{ height: h, opacity: i > 1 ? 0.1 : 1 }}
-              />
-            ))}
-          </span>
-        </motion.div>
-        <motion.div {...enter(2)} className="absolute bottom-0 left-0 flex items-center gap-2 rounded-full border border-border-card bg-card py-2 pl-2.5 pr-3.5 shadow-card">
-          <TrendingUp size={16} strokeWidth={2.2} className="text-accent" />
-          <span className="t-caption font-medium text-text">{t("Netflix sobe {v} em {m}", { v: `R$ ${money(5)}`, m: monthName(1) })}</span>
-        </motion.div>
-      </div>
-    </div>
-  );
-}
-
-function CardStack({ done, onAccept }: { done: number; onAccept: () => void }) {
-  const [exitDir, setExitDir] = useState(1);
-  const left = CARDS.slice(done);
-  const finished = done >= CARDS.length;
-
-  const accept = (d: number) => {
-    if (finished) return;
-    setExitDir(d);
-    onAccept();
-  };
-
-  return (
-    <>
-      <span className="t-caption text-text-2" aria-live="polite">
-        {t("{a} de {b}", { a: Math.min(done + 1, CARDS.length), b: CARDS.length })}
-      </span>
-      <h1 tabIndex={-1} className="t-title-lg text-text outline-none">
-        {t("Antes de começar")}
-      </h1>
-      <div className="relative mt-2 min-h-[452px] flex-1">
-        <AnimatePresence initial={false} custom={exitDir}>
-          {left
-            .map((c, i) => <StackCard key={c.title} card={c} depth={i} onAccept={accept} />)
-            .reverse()}
-        </AnimatePresence>
-      </div>
-      <p className="t-caption text-center text-text-2">{t("Toque em Entendi ou arraste o card para o lado.")}</p>
-      <Button onClick={() => accept(1)} disabled={finished}>
-        {t("Entendi")}
-      </Button>
-    </>
-  );
-}
-
-const cardVariants: Variants = {
-  exit: (d: number) => ({ x: 420 * d, rotate: 14 * d, opacity: 0, transition: { duration: 0.28, ease: "easeIn" } }),
-  fade: { opacity: 0, transition: { duration: 0.1 } },
-};
-
-function StackCard({ card, depth, onAccept }: { card: (typeof CARDS)[number]; depth: number; onAccept: (dir: number) => void }) {
-  const x = useMotionValue(0);
-  const rotate = useTransform(x, [-240, 240], [-12, 12]);
-  const reduce = useReducedMotion();
-  const top = depth === 0;
-
-  return (
-    <motion.div
-      className="absolute inset-x-0 bottom-7 top-0 flex flex-col gap-3 rounded-xl border border-border-card bg-card p-4 shadow-card"
-      style={{ x, rotate, zIndex: 10 - depth, touchAction: "pan-y", transformOrigin: "50% 100%" }}
-      initial={{ scale: 0.9, y: 24, opacity: 0 }}
-      animate={{ scale: 1 - depth * 0.05, y: depth * 14, opacity: depth > 2 ? 0 : 1 }}
-      variants={cardVariants}
-      exit={reduce ? "fade" : "exit"}
-      transition={{ type: "spring", stiffness: 320, damping: 30 }}
-      drag={top ? "x" : false}
-      dragSnapToOrigin={false}
-      onDragEnd={(_, info) => {
-        if (Math.abs(info.offset.x) > 110 || Math.abs(info.velocity.x) > 700) onAccept(info.offset.x < 0 ? -1 : 1);
-        else animate(x, 0, { type: "spring", stiffness: 500, damping: 34 });
-      }}
-      aria-hidden={!top}
-    >
-      <div aria-hidden="true" className="flex min-h-[214px] flex-col justify-center gap-2.5 rounded-lg bg-subtle px-3.5 py-4">
-        {card.art === "form" && <FormArt active={top} />}
-        {card.art === "notices" && <NoticesArt active={top} />}
-        {card.art === "control" && <ControlArt active={top} />}
-      </div>
-      <h2 className="t-title-md text-text">{t(card.title)}</h2>
-      <p className="t-body text-text-2">{t(card.body)}</p>
-    </motion.div>
-  );
-}
-
-/* ---------- Arte dos cards: pedaços reais do app, animados quando o card chega na frente ---------- */
-
-const tile = "flex items-center gap-2.5 rounded-md bg-card px-3 py-2.5";
-
-/** Card 1: o formulário com o que a pessoa digita. Os campos se preenchem como se alguém digitasse. */
-function FormArt({ active }: { active: boolean }) {
-  const reduce = useReducedMotion();
-  const value = `R$ ${money(44.9)}`;
-  const day = "18";
-  const total = value.length + day.length;
-  const n = useMotionValue(reduce ? total : 0);
-  useEffect(() => {
-    if (!active || reduce) return;
-    n.set(0);
-    const c = animate(n, total, { duration: 1.4, ease: "linear", delay: 0.35 });
-    return () => c.stop();
-  }, [active, reduce, n, total]);
-  const typedValue = useTransform(n, (v) => value.slice(0, Math.floor(v)));
-  const typedDay = useTransform(n, (v) => day.slice(0, Math.max(0, Math.floor(v) - value.length)));
-  const cursor1 = useTransform(n, (v) => (v < value.length ? 1 : 0));
-  const cursor2 = useTransform(n, (v) => (v >= value.length ? 1 : 0));
-  const done = useTransform(n, [total - 0.5, total], [0, 1]);
-  const caret = "ml-px inline-block h-4 w-[1.5px] translate-y-[3px] bg-accent";
-  return (
-    <>
-      <div className={tile}>
-        <Logo logo="netflix" name="Netflix" size={32} />
-        <span className="flex flex-col">
-          <span className="t-strong text-[14px] leading-[18px] text-text">Netflix</span>
-          <span className="t-caption text-text-2">{t("Padrão")}</span>
-        </span>
-      </div>
-      <div className="flex flex-col gap-0.5 rounded-md bg-card px-3 py-2">
-        <span className="text-[11px] font-medium leading-4 text-text-2">{t("Valor")}</span>
-        <span className="t-number text-text">
-          <motion.span>{typedValue}</motion.span>
-          <motion.span className={caret} style={{ opacity: cursor1 }} />
-        </span>
-      </div>
-      <div className="flex flex-col gap-0.5 rounded-md bg-card px-3 py-2">
-        <span className="text-[11px] font-medium leading-4 text-text-2">{t("Dia da cobrança")}</span>
-        <span className="t-number text-text">
-          <motion.span>{typedDay}</motion.span>
-          <motion.span className={caret} style={{ opacity: cursor2 }} />
-        </span>
-      </div>
-      <motion.p style={{ opacity: done }} className="t-caption flex items-center gap-1.5 font-medium text-text">
-        <Check size={14} strokeWidth={2.6} />
-        {t("Só isso. Sem banco, sem cartão.")}
-      </motion.p>
-    </>
-  );
-}
-
-/** Card 2: notificações do Scription descendo do topo, uma depois da outra. */
-function NoticesArt({ active }: { active: boolean }) {
-  const reduce = useReducedMotion();
-  const notices = [
-    { logo: "netflix", name: "Netflix", title: t("Netflix cobra amanhã"), body: t("{v} no dia {d}", { v: `R$ ${money(44.9)}`, d: 18 }), when: t("agora") },
-    {
-      logo: "spotify",
-      name: "Spotify",
-      title: t("O Spotify vai subir"),
-      body: t("De {a} para {b} em {m}", { a: `R$ ${money(19.9)}`, b: `R$ ${money(21.9)}`, m: monthName(0) }),
-      when: t("ontem"),
-    },
-  ];
-  return (
-    <>
-      {notices.map((n, i) => (
-        <motion.div
-          key={n.name}
-          className="flex items-start gap-2.5 rounded-[18px] border border-border-card bg-card px-3 py-2.5 shadow-card"
-          initial={reduce ? false : { opacity: 0, y: -28, scale: 0.96 }}
-          animate={active || reduce ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: -28, scale: 0.96 }}
-          transition={{ type: "spring", stiffness: 300, damping: 24, delay: active && !reduce ? 0.3 + i * 0.55 : 0 }}
-        >
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-[9px] bg-subtle text-text">
-            <Mark size={22} />
-          </span>
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="flex justify-between gap-2 text-[11px] leading-4 text-text-2">
-              <span className="font-medium">Scription</span>
-              {n.when}
-            </span>
-            <span className="t-strong text-[14px] leading-[18px] text-text">{n.title}</span>
-            <span className="t-caption text-text-2">{n.body}</span>
-          </span>
-          <Logo logo={n.logo} name={n.name} size={32} />
-        </motion.div>
-      ))}
-    </>
-  );
-}
-
-/** Card 3: editar (o lápis pisca) e excluir (a linha desliza e mostra Excluir). */
-function ControlArt({ active }: { active: boolean }) {
-  const reduce = useReducedMotion();
-  const run = active && !reduce;
-  return (
-    <>
-      <div className={tile}>
-        <Logo logo="smartfit" name="Smart Fit" size={32} />
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="t-strong text-[14px] leading-[18px] text-text">Smart Fit</span>
-          <span className="t-caption text-text-2">{t("{plan} · dia {d}", { plan: "Black", d: 5 })}</span>
-        </span>
-        <span className="t-number text-text">{money(129.9)}</span>
-        <motion.span
-          className="flex text-text-2"
-          animate={run ? { scale: [1, 1.35, 1], color: ["var(--text-2)", "var(--accent)", "var(--text-2)"] } : { scale: 1 }}
-          transition={{ duration: 0.7, delay: 0.4 }}
-        >
-          <Pencil size={16} strokeWidth={2} />
-        </motion.span>
-      </div>
-      <div className="relative overflow-hidden rounded-md bg-danger">
-        <span className="t-caption absolute inset-y-0 right-3.5 flex items-center gap-1.5 font-semibold text-on-danger">
-          <Trash2 size={16} strokeWidth={2} />
-          {t("Excluir")}
-        </span>
-        <motion.div
-          className={`${tile} relative rounded-none`}
-          initial={false}
-          animate={{ x: active || reduce ? -96 : 0 }}
-          transition={run ? { type: "spring", stiffness: 220, damping: 24, delay: 1.2 } : { duration: 0 }}
-        >
-          <Logo logo="spotify" name="Spotify" size={32} />
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="t-strong text-[14px] leading-[18px] text-text">Spotify</span>
-            <span className="t-caption text-text-2">{t("{plan} · dia {d}", { plan: t("Individual"), d: 20 })}</span>
-          </span>
-          <span className="t-number text-text">{money(21.9)}</span>
-        </motion.div>
-      </div>
-      <p className="t-caption px-0.5 text-text-2">{t("Excluir aqui não cancela no {name}.", { name: "Spotify" })}</p>
-    </>
   );
 }
 
