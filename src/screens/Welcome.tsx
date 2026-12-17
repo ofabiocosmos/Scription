@@ -3,6 +3,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { Logo } from "@/components/ui/Logo";
 import { Mark, ProgressMark } from "@/components/ui/Mark";
 import { Button, IconButton, TextField } from "@/components/ui/primitives";
 import { LANGS, t } from "@/lib/i18n";
@@ -157,19 +158,24 @@ export function Welcome() {
 
           {step === "entrar" && (
             <>
-              <span className="flex h-11 items-center gap-2" aria-hidden="true">
-                <Mark size={28} />
-                <span className="text-[22px] font-black tracking-[-0.03em]">Scription</span>
-              </span>
-              <h1 tabIndex={-1} className="pt-9 text-[44px] font-bold leading-[1.06] tracking-[-0.025em] outline-none">
-                {t("Entre para começar")}
-              </h1>
-              <span aria-hidden="true" className="mt-6 block h-px w-full" style={{ background: c.line }} />
-              <p className="max-w-[320px] pt-6 text-[15px] leading-[21px]" style={{ color: c.muted }}>
-                {t("Seus dados ficam na sua conta e aparecem em qualquer aparelho.")}
-              </p>
+              <LoginArt />
+              <div className="relative flex flex-col items-center pt-[128px] text-center">
+                <span aria-hidden="true" className="flex size-[120px] items-center justify-center rounded-[30px] bg-[#fafafa] text-[#161616]">
+                  <Mark size={84} />
+                </span>
+                <span aria-hidden="true" className="pt-6 text-[48px] font-black leading-none tracking-[-0.03em]">
+                  Scription
+                </span>
+                <span aria-hidden="true" className="mt-6 block h-px w-16 bg-[#3a3a3a]" />
+                <h1 tabIndex={-1} className="pt-5 text-[22px] font-semibold leading-7 outline-none">
+                  {t("Entre para começar")}
+                </h1>
+                <p className="max-w-[300px] pt-2 text-[15px] leading-[21px]" style={{ color: c.muted }}>
+                  {t("Seus dados ficam na sua conta e aparecem em qualquer aparelho.")}
+                </p>
+              </div>
               <Spacer />
-              <div className="flex flex-col gap-2">
+              <div className="relative flex flex-col gap-2">
                 <button type="button" onClick={() => login(DEMO.apple)} className={`${ctaBase} justify-center bg-[#fafafa] text-[#161616]`}>
                   <AppleIcon />
                   {t("Continuar com Apple")}
@@ -196,6 +202,54 @@ export function Welcome() {
         </motion.div>
       </AnimatePresence>
     </main>
+  );
+}
+
+/* Fundo do login: 34 serviços diferentes, cada um uma vez só, em fileiras na diagonal de 14°.
+   Em cinza e escurecidos, para o logo e o texto lerem bem. As fileiras vão e voltam devagar,
+   uma em cada sentido (vai e volta em vez de girar em loop, assim nada se repete na tela). */
+const LOGIN_LOGOS: [string, string][] = [
+  ["tidal", "Tidal"], ["netflix", "Netflix"], ["spotify", "Spotify"], ["disney", "Disney+"], ["chatgpt", "ChatGPT"],
+  ["crunchyroll", "Crunchyroll"], ["applemusic", "Apple Music"], ["max", "HBO Max"], ["claude", "Claude"], ["xbox", "Xbox"],
+  ["notion", "Notion"], ["playstation", "PlayStation"], ["appletv", "Apple TV+"], ["smartfit", "Smart Fit"], ["deezer", "Deezer"],
+  ["icloud", "iCloud+"], ["duolingo", "Duolingo"], ["dropbox", "Dropbox"], ["youtubemusic", "YouTube Music"], ["ifood", "iFood"],
+  ["perplexity", "Perplexity"], ["primevideo", "Prime Video"], ["paramountplus", "Paramount+"], ["globoplay", "Globoplay"], ["youtube", "YouTube"],
+  ["mubi", "MUBI"], ["githubcopilot", "GitHub Copilot"], ["cursor", "Cursor"], ["nintendoswitch", "Nintendo Switch"], ["uber", "Uber"],
+  ["linkedin", "LinkedIn"], ["midjourney", "Midjourney"], ["googleone", "Google One"], ["totalpass", "TotalPass"],
+];
+const LOGIN_ROWS = (() => {
+  const rows: [string, string][][] = [];
+  let k = 0;
+  for (let r = 0; r < 7; r++) {
+    const n = r === 3 ? 4 : 5; // a fileira do meio tem um a menos: o logo do Scription fica ali
+    rows.push(LOGIN_LOGOS.slice(k, k + n));
+    k += n;
+  }
+  return rows;
+})();
+
+function LoginArt() {
+  const reduce = useReducedMotion();
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+      <div className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 rotate-[14deg] flex-col gap-5 grayscale">
+        {LOGIN_ROWS.map((row, r) => (
+          <motion.div
+            key={r}
+            className="flex gap-5"
+            style={{ paddingLeft: r % 2 ? 72 : 0, paddingRight: r % 2 ? 0 : 72 }}
+            animate={reduce ? undefined : { x: r % 2 ? [-36, 36] : [36, -36] }}
+            transition={{ duration: 16 + (r % 3) * 3, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" }}
+          >
+            {row.map(([k, n]) => (
+              <Logo key={k} logo={k} name={n} size={124} />
+            ))}
+          </motion.div>
+        ))}
+      </div>
+      <div className="absolute inset-0 bg-[#161616]/[0.86]" />
+      <div className="absolute inset-x-0 bottom-0 h-[250px]" style={{ background: "linear-gradient(to bottom, transparent, #161616 35%)" }} />
+    </div>
   );
 }
 
