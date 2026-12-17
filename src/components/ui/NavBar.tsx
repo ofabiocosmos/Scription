@@ -1,7 +1,6 @@
 "use client";
 
 import { CalendarDays, LayoutGrid, List, Newspaper, SlidersHorizontal } from "lucide-react";
-import { SelectedDot } from "@/components/ui/primitives";
 import { t } from "@/lib/i18n";
 import { useRouter } from "@/lib/store";
 
@@ -13,7 +12,7 @@ const ITEMS = [
   { path: "/ajustes", label: "Ajustes", icon: SlidersHorizontal },
 ];
 
-/** Barra flutuante: ícone + texto em todos os itens; a tela atual fica em tinta forte com o ponto embaixo e tem aria-current. */
+/** Barra flutuante: ícone + texto em todos os itens; na tela atual o ícone ganha um bloco preenchido (tinta invertida), o nome fica em negrito e o link tem aria-current. */
 export function NavBar({ active }: { active: string }) {
   const { go } = useRouter();
   return (
@@ -41,9 +40,13 @@ export function NavBar({ active }: { active: string }) {
             }}
             className="relative flex h-16 flex-1 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg"
           >
-            <Icon size={22} strokeWidth={on ? 2 : 1.75} aria-hidden="true" className={on ? "text-text" : "text-text-2"} />
+            <span
+              aria-hidden="true"
+              className={`flex h-8 w-[52px] items-center justify-center rounded-full transition-colors duration-200 ${on ? "bg-text text-card" : "text-text-2"}`}
+            >
+              <Icon size={22} strokeWidth={on ? 2 : 1.75} />
+            </span>
             <span className={`t-nav ${on ? "font-semibold text-text" : "text-text-2"}`}>{t(label)}</span>
-            <SelectedDot on={on} className="bottom-0" />
           </a>
         );
       })}
