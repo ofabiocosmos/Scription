@@ -1,46 +1,28 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { animate, AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/ui/Logo";
 import { Mark, ProgressMark } from "@/components/ui/Mark";
 import { Button, IconButton, TextField } from "@/components/ui/primitives";
+import { brl, monthName, monthShort, weekdayLetters } from "@/lib/data";
 import { LANGS, t } from "@/lib/i18n";
 import { ONBOARDED_KEY, useRouter, useStore, type Profile } from "@/lib/store";
 
 /**
- * Onboarding (direção A): idioma, quatro passos que alternam escuro e claro, e o login preto.
- * Não há acesso de convidado: o app só abre com conta. Cada passo tem uma arte feita só de barras,
- * a mesma forma do logo (cada barra é um serviço).
+ * Onboarding: idioma, quatro passos escuros que mostram o app funcionando (total, adicionar, aviso,
+ * insights) e o login. Não há acesso de convidado: o app só abre com conta.
  */
 
 type Tone = "dark" | "light";
-const STEPS: { title: string; body: string; tone: Tone; art: "all" | "data" | "notices" | "control" }[] = [
-  {
-    tone: "dark",
-    art: "all",
-    title: "Todas as suas assinaturas num só lugar",
-    body: "Streaming, IA, academia e outros serviços: veja quanto gasta por mês e quando cada cobrança vence.",
-  },
-  {
-    tone: "light",
-    art: "data",
-    title: "Seus dados ficam com você",
-    body: "O Scription não pede senha do banco nem lê o seu cartão. Você digita só o que quiser acompanhar.",
-  },
-  {
-    tone: "dark",
-    art: "notices",
-    title: "Avisos antes de cobrar",
-    body: "Escolha quantos dias antes quer ser lembrado. Também avisamos quando um preço ou plano muda.",
-  },
-  {
-    tone: "light",
-    art: "control",
-    title: "Você no controle",
-    body: "Edite ou exclua qualquer inscrição quando quiser. Excluir aqui não cancela no serviço.",
-  },
+type ArtKind = "total" | "add" | "notice" | "insights";
+/* Cada passo mostra uma função real do app funcionando, com pouco texto. Todos escuros. */
+const STEPS: { title: string; body: string; tone: Tone; art: ArtKind }[] = [
+  { tone: "dark", art: "total", title: "Quanto você gasta, de uma vez", body: "Some todas as assinaturas e veja o total do mês." },
+  { tone: "dark", art: "add", title: "Adicione em segundos", body: "Escolha o serviço, o plano e o dia da cobrança." },
+  { tone: "dark", art: "notice", title: "Aviso antes de cobrar", body: "Você escolhe quantos dias antes quer ser lembrado." },
+  { tone: "dark", art: "insights", title: "Veja para onde vai o dinheiro", body: "Mês a mês, por categoria e quanto dá no ano." },
 ];
 
 /* Cores fixas do onboarding: cada passo tem o seu fundo, independente do tema do app. */
@@ -143,15 +125,18 @@ export function Welcome() {
           {typeof step === "number" && (
             <>
               <StepBar step={step} tone={tone} onSkip={step < STEPS.length - 1 ? () => to("entrar") : undefined} />
-              <Title>{t(STEPS[step].title)}.</Title>
-              <p className="max-w-[320px] pt-4 text-[15px] leading-[21px]" style={{ color: c.muted }}>
+              <div className="min-h-[360px] flex-1 pt-6" aria-hidden="true">
+                <Art kind={STEPS[step].art} />
+              </div>
+              <h1 tabIndex={-1} className="pt-6 text-[34px] font-bold leading-[38px] tracking-[-0.02em] outline-none [text-wrap:balance]">
+                {t(STEPS[step].title)}
+              </h1>
+              <p className="pt-3 text-[17px] leading-6" style={{ color: c.muted }}>
                 {t(STEPS[step].body)}
               </p>
-              <div className="flex min-h-[200px] flex-1 items-end pb-[112px]" aria-hidden="true">
-                <Art kind={STEPS[step].art} tone={tone} />
-              </div>
+              <div className="min-h-8" aria-hidden="true" />
               <Cta tone={tone} onClick={() => to(step < STEPS.length - 1 ? ((step + 1) as Step) : "entrar")}>
-                {step < STEPS.length - 1 ? t("Próximo") : t("Começar")}
+                {step < STEPS.length - 1 ? t("Continuar") : t("Começar")}
               </Cta>
             </>
           )}
@@ -301,62 +286,199 @@ function StepBar({ step, tone, onSkip }: { step: number; tone: Tone; onSkip?: ()
   );
 }
 
-/** Arte de cada passo: só barras, como o logo. Entram de baixo para cima, uma depois da outra. */
-function Art({ kind, tone }: { kind: (typeof STEPS)[number]["art"]; tone: Tone }) {
+/* ---------- Arte dos passos: pedaços das telas reais, em movimento ---------- */
+
+/** Conta de 0 até o valor (com "reduzir movimento", já mostra o valor final). */
+function CountUp({ to: target, delay = 0 }: { to: number; delay?: number }) {
   const reduce = useReducedMotion();
-  const grow = (i: number) =>
+  const [v, setV] = useState(reduce ? target : 0);
+  useEffect(() => {
+    if (reduce) return;
+    const c = animate(0, target, { duration: 1.2, delay, ease: [0.16, 1, 0.3, 1], onUpdate: setV });
+    return () => c.stop();
+  }, [target, delay, reduce]);
+  return <>{brl(v)}</>;
+}
+
+/** Entrada padrão: sobe 12 px e aparece, em sequência. */
+function useEnter() {
+  const reduce = useReducedMotion();
+  return (i: number, from: { x?: number; y?: number } = { y: 12 }) =>
     reduce
       ? {}
-      : {
-          initial: { scaleY: 0.2, opacity: 0 },
-          animate: { scaleY: 1, opacity: 1 },
-          transition: { type: "spring" as const, stiffness: 260, damping: 24, delay: 0.1 + i * 0.07 },
-        };
-  const bar = (key: string | number, i: number, w: number, h: number, css: React.CSSProperties, r = 18) => (
-    <motion.span key={key} {...grow(i)} className="block shrink-0" style={{ width: w, height: h, borderRadius: r, ...css, ...(reduce ? {} : { transformOrigin: "50% 100%" }) }} />
-  );
-  const dashed = (ink: string): React.CSSProperties => ({ border: `1.5px dashed ${ink}`, opacity: 0.45 });
+      : { initial: { opacity: 0, ...from }, animate: { opacity: 1, x: 0, y: 0 }, transition: { type: "spring" as const, stiffness: 320, damping: 30, delay: 0.15 + i * 0.12 } };
+}
 
-  if (kind === "all") {
-    const fills = ["#fafafa", "#d4d4d4", "#a3a3a3", "#7a7a7a", "#555555", "#3d3d3d"];
-    const widths = [112, 72, 52, 36, 22, 14];
-    return <div className="flex gap-2">{widths.map((w, i) => bar(i, i, w, 120, { background: fills[i] }, Math.min(18, w / 2)))}</div>;
-  }
-  if (kind === "data") {
+const DEMO_SUBS: [string, string, number][] = [
+  ["netflix", "Netflix", 44.9],
+  ["spotify", "Spotify", 21.9],
+  ["chatgpt", "ChatGPT", 110],
+  ["smartfit", "Smart Fit", 119.9],
+];
+const SEG = ["#fafafa", "#d4d4d4", "#a3a3a3", "#666666"];
+
+function Art({ kind }: { kind: ArtKind }) {
+  const reduce = useReducedMotion();
+  const enter = useEnter();
+
+  if (kind === "total") {
+    const total = DEMO_SUBS.reduce((a, [, , v]) => a + v, 0);
     return (
-      <div className="flex gap-3">
-        {bar("a", 0, 160, 160, { background: TONE[tone].ink }, 24)}
-        {bar("b", 1, 96, 160, dashed(TONE[tone].ink), 22)}
-        {bar("c", 2, 44, 160, dashed(TONE[tone].ink), 16)}
+      <div className="flex flex-col">
+        <span className="pt-6 text-[15px] text-[#a3a3a3]">{t("Total do mês")}</span>
+        <span className="pt-1 text-[56px] font-black leading-[64px] tracking-[-0.03em] tabular-nums">
+          <CountUp to={total} />
+        </span>
+        <div className="flex gap-1 pt-5">
+          {DEMO_SUBS.map(([k, , v], i) => (
+            <motion.span
+              key={k}
+              className="h-3.5 rounded-full"
+              style={{ width: `${(v / total) * 100}%`, background: SEG[i], transformOrigin: "0 50%" }}
+              initial={reduce ? false : { scaleX: 0 }}
+              animate={{ scaleX: 1 }}
+              transition={{ duration: 0.5, delay: 0.2 + i * 0.25, ease: [0.16, 1, 0.3, 1] }}
+            />
+          ))}
+        </div>
+        <ul className="flex flex-col gap-3 pt-8">
+          {DEMO_SUBS.map(([k, n, v], i) => (
+            <motion.li key={k} {...enter(i * 2 + 1)} className="flex items-center gap-3 text-[16px] font-medium">
+              <Logo logo={k} name={n} size={32} />
+              <span className="flex-1">{n}</span>
+              <span className="tabular-nums">{brl(v)}</span>
+            </motion.li>
+          ))}
+        </ul>
       </div>
     );
   }
-  if (kind === "notices") {
+
+  if (kind === "add") {
+    const row: [string, string][] = [["netflix", "Netflix"], ["disney", "Disney+"], ["spotify", "Spotify"], ["claude", "Claude"], ["max", "HBO Max"]];
     return (
-      <div className="relative pt-[88px]">
-        <motion.span
-          className="absolute left-[146px] top-0 flex items-center gap-2"
-          initial={reduce ? false : { opacity: 0, y: -8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5, type: "spring", stiffness: 300, damping: 24 }}
+      <div className="flex flex-col">
+        <motion.div
+          className="-mx-1 flex gap-3.5 pt-4"
+          initial={reduce ? false : { x: 120 }}
+          animate={{ x: 0 }}
+          transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
         >
-          <span className="size-[18px] rounded-full bg-[#fafafa]" />
-          <span className="text-[13px] font-semibold">{t("1 dia antes")}</span>
-        </motion.span>
-        <span className="absolute left-[154px] top-[8px] h-20 w-0.5 bg-[#fafafa]" />
-        <div className="flex gap-2">
-          {bar("a", 0, 150, 110, { background: "#fafafa" })}
-          {bar("b", 1, 80, 110, { background: "#a3a3a3" })}
-          {bar("c", 2, 34, 110, { background: "#555555" }, 14)}
+          {row.map(([k, n]) => (
+            <motion.span
+              key={k}
+              className="rounded-md"
+              initial={reduce ? false : { opacity: 1, scale: 1 }}
+              animate={k === "spotify" ? { opacity: 1, scale: [1, 1.12, 1] } : { opacity: 0.35 }}
+              transition={{ delay: 0.9, duration: 0.45 }}
+            >
+              <Logo logo={k} name={n} size={64} />
+            </motion.span>
+          ))}
+        </motion.div>
+        <motion.div
+          className="mt-8 rounded-[20px] bg-[#262626] p-5"
+          initial={reduce ? false : { opacity: 0, y: 32 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ type: "spring", stiffness: 300, damping: 30, delay: 1.3 }}
+        >
+          <div className="flex items-center gap-3">
+            <Logo logo="spotify" name="Spotify" size={40} />
+            <span className="flex flex-col">
+              <span className="text-[18px] font-semibold">Spotify</span>
+              <span className="text-[14px] text-[#a3a3a3]">{t("Música")}</span>
+            </span>
+          </div>
+          {[
+            [t("Plano"), t("Individual")],
+            [t("Valor"), `${brl(21.9)} / ${t("mês")}`],
+            [t("Dia da cobrança"), "8"],
+          ].map(([k, v], i) => (
+            <motion.div key={k} {...enter(i + 12)} className="mt-4 flex justify-between border-t border-[#3a3a3a] pt-3 text-[15px]">
+              <span className="text-[#a3a3a3]">{k}</span>
+              <span className="font-semibold">{v}</span>
+            </motion.div>
+          ))}
+        </motion.div>
+      </div>
+    );
+  }
+
+  if (kind === "notice") {
+    const charges = new Set([8, 15, 22]);
+    const week = weekdayLetters();
+    const first = 2; // dezembro de 2026 começa numa terça
+    return (
+      <div className="flex flex-col">
+        <motion.div
+          className="flex items-center gap-3 rounded-[20px] bg-[#262626] p-4"
+          initial={reduce ? false : { opacity: 0, y: -40 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ type: "spring", stiffness: 300, damping: 26, delay: 1.1 }}
+        >
+          <Logo logo="netflix" name="Netflix" size={40} />
+          <span className="flex flex-col">
+            <span className="text-[15px] font-semibold">{t("Netflix cobra em 3 dias")}</span>
+            <span className="text-[14px] text-[#a3a3a3]">{t("{v} no dia {d}", { v: brl(44.9), d: 12 })}</span>
+          </span>
+        </motion.div>
+        <span className="pt-6 text-[20px] font-bold capitalize">{monthName(11)}</span>
+        <div className="grid grid-cols-7 gap-y-2 pt-3 text-center text-[15px]">
+          {week.map((d, i) => (
+            <span key={i} className="pb-1 text-[13px] font-medium text-[#666666]">{d}</span>
+          ))}
+          {Array.from({ length: first }, (_, i) => <span key={`v${i}`} />)}
+          {Array.from({ length: 31 }, (_, i) => {
+            const d = i + 1;
+            const on = d === 12;
+            return (
+              <span key={d} className="relative mx-auto flex size-9 items-center justify-center">
+                {on && (
+                  <motion.span
+                    className="absolute inset-0 rounded-full bg-[#fafafa]"
+                    initial={reduce ? false : { scale: 0 }}
+                    animate={reduce ? { scale: 1 } : { scale: [0, 1.15, 1, 1.1, 1] }}
+                    transition={{ duration: 1.2, delay: 0.5, times: [0, 0.3, 0.5, 0.75, 1] }}
+                  />
+                )}
+                <span className={`relative ${on ? "font-bold text-[#161616]" : "text-[#d4d4d4]"}`}>{d}</span>
+                {charges.has(d) && (
+                  <motion.span
+                    className="absolute bottom-0 size-[5px] rounded-full bg-[#fafafa]"
+                    initial={reduce ? false : { opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.3 + d * 0.01 }}
+                  />
+                )}
+              </span>
+            );
+          })}
         </div>
       </div>
     );
   }
+
+  const months = [240, 252, 252, 268, 268, 281, 281, 281, 296, 296, 296, 297];
   return (
-    <div className="flex gap-2">
-      {bar("a", 0, 150, 120, { background: TONE[tone].ink })}
-      {bar("b", 1, 80, 120, dashed(TONE[tone].ink))}
-      {bar("c", 2, 34, 120, { background: "#666666" }, 14)}
+    <div className="flex flex-col">
+      <span className="pt-6 text-[15px] text-[#a3a3a3]">{t("Por ano")}</span>
+      <span className="pt-1 text-[48px] font-black leading-[56px] tracking-[-0.03em] tabular-nums">
+        <CountUp to={3560.4} delay={0.3} />
+      </span>
+      <div className="flex h-[200px] items-end gap-2 pt-8">
+        {months.map((v, i) => (
+          <span key={i} className="flex flex-1 flex-col items-center gap-2">
+            <motion.span
+              className="w-full rounded-[6px]"
+              style={{ height: (v - 180) * 1.5, background: i === 11 ? "#fafafa" : "#3a3a3a", transformOrigin: "50% 100%" }}
+              initial={reduce ? false : { scaleY: 0 }}
+              animate={{ scaleY: 1 }}
+              transition={{ type: "spring", stiffness: 220, damping: 26, delay: 0.1 + i * 0.06 }}
+            />
+            <span className="text-[12px] font-medium text-[#666666]">{monthShort(i).charAt(0).toUpperCase()}</span>
+          </span>
+        ))}
+      </div>
     </div>
   );
 }
