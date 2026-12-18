@@ -1,16 +1,23 @@
 "use client";
 
-import { Minus, Plus } from "lucide-react";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { BudgetBar } from "@/components/ui/blocks";
-import { Button, IconButton } from "@/components/ui/primitives";
+import { Button } from "@/components/ui/primitives";
+import { RollingCounter } from "@/components/ui/RollingCounter";
 import { Sheet } from "@/components/ui/Sheet";
-import { money, parseMoney } from "@/lib/data";
+import { brl, money, parseMoney } from "@/lib/data";
 import { t } from "@/lib/i18n";
 
 const STEP = 50;
 
-/** Folha inferior para ajustar o orçamento mensal: − / + de R$ 50 ou digitar o valor. */
+/** Separador de milhar do idioma atual, tirado da própria formatação de dinheiro (1.000,00 → "."). */
+const GROUP = money(1000).replace(/\d/g, "").charAt(0) || ".";
+
+/**
+ * Folha inferior para ajustar o orçamento mensal. O valor rola como odômetro (RollingCounter): − / + de R$ 50,
+ * segurar repete mais rápido, arrastar o número para cima ou para baixo também muda. Um toque no número abre o
+ * campo para digitar qualquer valor, com centavos.
+ */
 export function BudgetSheet({
   budget,
   used,
@@ -25,7 +32,12 @@ export function BudgetSheet({
   const [value, setValue] = useState(budget);
   const [draft, setDraft] = useState(money(budget));
   const [error, setError] = useState<string>();
+  const [typing, setTyping] = useState(false);
   const inputId = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (typing) inputRef.current?.select();
+  }, [typing]);
 
   const set = (v: number) => {
     const n = Math.max(0, Math.round(v * 100) / 100);
@@ -33,7 +45,7 @@ export function BudgetSheet({
     setDraft(money(n));
     setError(undefined);
   };
-  const stepBy = (d: number) => set(d > 0 ? Math.floor(value / STEP) * STEP + STEP : Math.ceil(value / STEP) * STEP - STEP);
+  const cents = money(value).slice(-3); // ",00", ",90"…
 
   function save() {
     const v = parseMoney(draft);
@@ -51,20 +63,14 @@ export function BudgetSheet({
           save();
         }}
       >
-        <div className="flex items-center justify-between gap-2">
-          <IconButton
-            icon={Minus}
-            label={t("Diminuir R$ {n}", { n: STEP })}
-            onClick={() => stepBy(-1)}
-            disabled={value <= STEP}
-            className="disabled:opacity-40"
-          />
-          <label htmlFor={inputId} className="flex min-w-0 flex-1 items-baseline justify-center gap-1.5">
+        {typing ? (
+          <label htmlFor={inputId} className="flex h-[74px] min-w-0 items-center justify-center gap-1.5 rounded-[16px] bg-subtle">
             <span className="sr-only">{t("Valor do orçamento em reais")}</span>
             <span aria-hidden="true" className="t-strong text-text-2">
               R$
             </span>
             <input
+              ref={inputRef}
               id={inputId}
               inputMode="decimal"
               value={draft}
@@ -76,22 +82,41 @@ export function BudgetSheet({
               onBlur={() => {
                 const v = parseMoney(draft);
                 if (v !== null) set(v);
+                setTyping(false);
               }}
               aria-invalid={error ? true : undefined}
               aria-describedby={error ? `${inputId}-err` : `${inputId}-hint`}
-              className="t-display w-[7ch] min-w-0 rounded-sm bg-transparent text-center text-text outline-none"
+              className="w-[7ch] min-w-0 rounded-sm bg-transparent text-center text-[42px] font-medium leading-[64px] tracking-[-0.02em] text-text tabular-nums outline-none"
               style={{ fieldSizing: "content" } as React.CSSProperties}
             />
           </label>
-          <IconButton icon={Plus} label={t("Aumentar R$ {n}", { n: STEP })} onClick={() => stepBy(1)} />
-        </div>
+        ) : (
+          <RollingCounter
+            value={value}
+            onChange={set}
+            step={STEP}
+            min={STEP}
+            cell={64}
+            corner={21}
+            group={GROUP}
+            prefix="R$"
+            suffix={cents}
+            onTap={() => setTyping(true)}
+            labels={{
+              less: t("Diminuir R$ {n}", { n: STEP }),
+              more: t("Aumentar R$ {n}", { n: STEP }),
+              count: t("Valor do orçamento. Arraste para cima ou para baixo, ou aperte Enter para digitar."),
+              valueText: brl(value),
+            }}
+          />
+        )}
         {error ? (
           <p id={`${inputId}-err`} role="alert" className="t-caption -mt-2 text-center text-danger">
             {error}
           </p>
         ) : (
           <p id={`${inputId}-hint`} className="t-caption -mt-2 text-center text-text-2">
-            {t("Muda de R$ {n} em R$ {n}. Toque no valor para digitar outro.", { n: STEP })}
+            {typing ? t("Digite o valor e toque fora para voltar.") : t("Arraste o valor ou use − e +. Toque nele para digitar.")}
           </p>
         )}
 

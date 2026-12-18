@@ -173,3 +173,115 @@ select {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* ══ Rolling counter ═════════════════════════════════════
+   Do Bencho (MIT). Os tokens dele apontam para os do Scription, definidos só na raiz do componente para
+   nada vazar: --fill-slab é o fundo sutil (o slab some se for igual ao card da folha), --fill-on e --ink
+   são o texto, --font-ui é a Geom, --pane-edge é o divisor e --signal é o anel de foco. --card já é o
+   token do próprio Scription com o mesmo papel, então fica como está. */
+.rct {
+  --fill-slab: var(--subtle);
+  --fill-on: var(--text);
+  --ink: var(--text);
+  --font-ui: var(--font-geom), system-ui, sans-serif;
+  --pane-edge: var(--divider);
+  --signal: var(--focus);
+  font-family: var(--font-ui);
+  /* positioned so the canvas's grab halo does not paint over
+     the buttons — see the note on .gen */
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  /* 5px round each key — above, below and at the box's end —
+     and the corner is the box's less that same 5, so the keys
+     sit concentric in it at any Corner */
+  padding: 5px;
+  border-radius: var(--rct-r);
+  background: var(--fill-slab, var(--card));
+  color: var(--fill-on, var(--ink));}
+
+[data-stroke="on"] .rct { box-shadow: 0 0 0 1px var(--pane-edge); }
+
+.rct-btn {
+  display: grid;
+  place-items: center;
+  /* 44px no mínimo: é o alvo de toque do Scription (o original tinha 40) */
+  width: max(44px, calc(var(--rct-cell) * 0.87));
+  height: var(--rct-cell);
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: var(--rct-in);
+  background: color-mix(in srgb, var(--fill-on, #17181a) 6%, var(--fill-slab, #ffffff));
+  color: inherit;
+  cursor: pointer;
+  transition: scale 200ms cubic-bezier(0.3, 0.9, 0.4, 1), background-color 160ms ease;
+  -webkit-tap-highlight-color: transparent;}
+
+.rct-btn:hover { background: color-mix(in srgb, var(--fill-on, #17181a) 10%, var(--fill-slab, #ffffff)); }
+
+.rct-btn:active { scale: 0.9; transition-duration: 110ms; }
+
+.rct-btn:disabled { opacity: 0.4; cursor: default; scale: 1; }
+
+@media (prefers-reduced-motion: reduce) { .rct-btn:active { scale: 1; } }
+
+.rct-btn:focus-visible, .rct-num:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--fill-slab, #ffffff), 0 0 0 4px var(--signal, #2231dd);}
+
+/* the number hugs its digits and the buttons hug the number:
+   a column arriving or leaving animates its own width, so the
+   pill grows and shrinks with the count rather than keeping
+   room for five digits it is not showing */
+.rct-num {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  padding: 0 14px;
+  height: var(--rct-cell);
+  /* 0.65 da janela: os 30px do original em 46 */
+  font-size: calc(var(--rct-cell) * 0.65);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: var(--rct-cell);
+  cursor: ns-resize;
+  touch-action: none;
+  user-select: none;
+  border-radius: 8px;
+  /* rolling digits fade at the window's top and bottom edge */
+  mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent);}
+
+/* "R$" e os centavos ficam parados ao lado dos dígitos que rolam, menores e em cinza */
+.rct-affix { align-self: center; font-size: 0.45em; line-height: 1; color: var(--text-2); }
+.rct-affix:first-child { margin-right: 0.3em; }
+.rct-suffix { align-self: baseline; margin-left: 0.05em; line-height: var(--rct-cell); font-size: 0.5em; }
+
+.rct-pair { display: flex; }
+
+.rct-col {
+  width: 0;
+  opacity: 0;
+  overflow: hidden;
+  height: var(--rct-cell);
+  transition: width 320ms cubic-bezier(0.3, 1.2, 0.4, 1), opacity 220ms ease;}
+
+.rct-col[data-on] { width: 0.64em; opacity: 1; }
+
+.rct-strip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  will-change: transform;}
+
+.rct-strip > span { height: var(--rct-cell); }
+
+.rct-sep {
+  width: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: width 320ms cubic-bezier(0.3, 1.2, 0.4, 1), opacity 220ms ease;}
+
+.rct-sep[data-on] { width: 0.26em; opacity: 1; }
