@@ -86,7 +86,7 @@ export function BudgetSheet({
               }}
               aria-invalid={error ? true : undefined}
               aria-describedby={error ? `${inputId}-err` : `${inputId}-hint`}
-              className="w-[7ch] min-w-0 rounded-sm bg-transparent text-center text-[42px] font-medium leading-[64px] tracking-[-0.02em] text-text tabular-nums outline-none"
+              className="w-[7ch] min-w-0 rounded-sm bg-transparent text-center text-[42px] font-display font-medium leading-[64px] tracking-[-0.02em] text-text tabular-nums outline-none"
               style={{ fieldSizing: "content" } as React.CSSProperties}
             />
           </label>

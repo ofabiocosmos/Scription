@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Geom } from "next/font/google";
+import { Geom, Inter } from "next/font/google";
 import "./globals.css";
 
+// Duas fontes: a Geom nos títulos e números grandes (20px ou mais), a Inter em todo o resto do texto.
 const geom = Geom({ variable: "--font-geom", subsets: ["latin", "latin-ext"] });
+const inter = Inter({ variable: "--font-inter", subsets: ["latin", "latin-ext"] });
 
 export const metadata: Metadata = {
   title: "Scription — suas assinaturas num só lugar",
@@ -17,7 +19,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pt-BR" className={`${geom.variable} h-full`}>
+    <html lang="pt-BR" className={`${geom.variable} ${inter.variable} h-full`}>
       <body className="h-full">{children}</body>
     </html>
   );

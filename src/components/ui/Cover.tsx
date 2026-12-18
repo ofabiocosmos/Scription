@@ -54,7 +54,7 @@ export function Cover({ onDone }: { onDone: () => void }) {
           </g>
         ))}
       </svg>
-      <motion.span className="mt-5 text-[34px] font-black leading-tight tracking-[-0.045em]" {...rise(1.15)}>
+      <motion.span className="mt-5 text-[34px] font-display font-black leading-tight tracking-[-0.045em]" {...rise(1.15)}>
         Scription
       </motion.span>
       <motion.span className="mt-2 text-[19px] leading-[26px] opacity-80" {...rise(1.35)}>

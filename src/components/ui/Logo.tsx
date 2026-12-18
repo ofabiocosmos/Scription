@@ -47,7 +47,7 @@ export function Logo({ logo, name, size = 40 }: { logo: string | null; name: str
           </svg>
         )
       ) : (
-        <span className={`font-semibold text-[#111111] ${size >= 56 ? "text-[22px]" : size === 40 ? "text-[14px]" : "text-[12px]"}`}>
+        <span className={`font-semibold text-[#111111] ${size >= 56 ? "text-[22px] font-display" : size === 40 ? "text-[14px]" : "text-[12px]"}`}>
           {initials}
         </span>
       )}

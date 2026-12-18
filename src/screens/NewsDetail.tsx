@@ -57,7 +57,7 @@ export function NewsDetail({ id }: { id: string }) {
           </div>
           <span className="t-nav shrink-0 rounded-full bg-subtle px-2 py-0.5 text-text">{t(n.tag)}</span>
         </div>
-        <h2 className="text-[26px] font-semibold leading-8 tracking-[-0.035em] text-text">{t(n.title)}</h2>
+        <h2 className="text-[26px] font-display font-semibold leading-8 tracking-[-0.035em] text-text">{t(n.title)}</h2>
         <p className="text-[17px] font-medium leading-[26px] text-text">{t(n.body)}</p>
         {n.content.map((p) => (
           <p key={p} className="t-body text-text">

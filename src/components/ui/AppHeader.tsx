@@ -21,7 +21,7 @@ export function AppHeader() {
     >
       <span className="flex items-center gap-2.5 text-text">
         <Mark size={26} />
-        <span className="text-[20px] font-black leading-none tracking-[-0.045em]">Scription</span>
+        <span className="text-[20px] font-display font-black leading-none tracking-[-0.045em]">Scription</span>
       </span>
       <div className="flex items-center gap-2">
         <span className="relative">

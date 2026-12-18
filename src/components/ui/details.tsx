@@ -34,10 +34,10 @@ export function GiantTotal({ value, invert = false }: { value: number; invert?: 
 
   const text = money(Math.round(shown * 100) / 100);
   // Encolhe com valores longos para não estourar o card (ex.: 12.345,67).
-  const size = money(value).length > 8 ? "text-[44px] leading-[52px]" : "text-[56px] leading-[62px]";
+  const size = money(value).length > 8 ? "text-[44px] font-display leading-[52px]" : "text-[56px] font-display leading-[62px]";
   return (
     <p className={`flex items-baseline gap-1 ${invert ? "text-card" : "text-text"}`}>
-      <span className={`text-[20px] font-semibold leading-none ${invert ? "text-card/70" : "text-text-2"}`}>R$</span>
+      <span className={`text-[20px] font-display font-semibold leading-none ${invert ? "text-card/70" : "text-text-2"}`}>R$</span>
       <span aria-hidden="true" className={`font-semibold tabular-nums tracking-[-0.045em] ${size}`}>
         {text}
       </span>

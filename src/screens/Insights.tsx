@@ -164,7 +164,7 @@ function ProjectionCard({ subs }: { subs: Subscription[] }) {
     <Card as="div" className="flex flex-col gap-2 p-5">
       <p className="flex items-baseline gap-1 text-text">
         <span className="t-strong text-text-2">R$</span>
-        <span className="t-number-lg text-[32px] leading-10">{money(sum)}</span>
+        <span className="t-number-lg text-[32px] font-display leading-10">{money(sum)}</span>
       </p>
       <p className="t-caption text-text-2">
         {t("nos próximos 12 meses, se nada mudar.")}
@@ -244,7 +244,7 @@ function MonthByMonth({ history, index, onSelect }: { history: MonthTotal[]; ind
           </span>
           <p className="flex items-baseline gap-1 text-text">
             <span className="t-strong text-text-2">R$</span>
-            <span className="t-number-lg text-[28px] leading-9">{money(cur.total)}</span>
+            <span className="t-number-lg text-[28px] font-display leading-9">{money(cur.total)}</span>
           </p>
           {delta && <span className="t-caption text-text-2">{[delta, reason].filter(Boolean).join(" · ")}</span>}
         </div>
@@ -343,13 +343,13 @@ function Distribution({
             {selected ? (
               <>
                 <span className="t-caps w-full truncate text-text-2">{selected.name}</span>
-                <span className="t-number-lg text-[30px] leading-9 text-text">{money(selected.value)}</span>
+                <span className="t-number-lg text-[30px] font-display leading-9 text-text">{money(selected.value)}</span>
                 <span className="t-caption text-text-2">{t("{p}% do mês", { p: pct(selected.value, total) })}</span>
               </>
             ) : (
               <>
                 <span className="t-caps text-text-2">{t("Total do mês")}</span>
-                <span className="t-number-lg text-[30px] leading-9 text-text">{money(total)}</span>
+                <span className="t-number-lg text-[30px] font-display leading-9 text-text">{money(total)}</span>
                 {budget > 0 && <span className="t-caption w-full truncate text-text-2">{t("{p}% de {v}", { p: pct(total, budget), v: brl(budget) })}</span>}
               </>
             )}
@@ -490,7 +490,7 @@ function Comparisons({ subs, total, budget }: { subs: Subscription[]; total: num
                 <span className="t-strong text-text">{title}</span>
                 <span className="t-caption text-text-2">{meta}</span>
               </span>
-              <span className="t-number-lg text-[20px] text-text">{value}</span>
+              <span className="t-number-lg text-[20px] font-display text-text">{value}</span>
             </div>
           </li>
         ))}

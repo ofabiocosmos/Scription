@@ -128,7 +128,7 @@ export function Welcome() {
               <div className="min-h-[360px] flex-1 pt-6" aria-hidden="true">
                 <Art kind={STEPS[step].art} />
               </div>
-              <h1 tabIndex={-1} className="pt-6 text-[34px] font-bold leading-[38px] tracking-[-0.035em] outline-none [text-wrap:balance]">
+              <h1 tabIndex={-1} className="pt-6 text-[34px] font-display font-bold leading-[38px] tracking-[-0.035em] outline-none [text-wrap:balance]">
                 {t(STEPS[step].title)}
               </h1>
               <p className="pt-3 text-[17px] leading-6" style={{ color: c.muted }}>
@@ -148,11 +148,11 @@ export function Welcome() {
                 <span aria-hidden="true" className="flex size-[120px] items-center justify-center rounded-[30px] bg-[#fafafa] text-[#161616]">
                   <Mark size={84} />
                 </span>
-                <span aria-hidden="true" className="pt-6 text-[48px] font-black leading-none tracking-[-0.045em]">
+                <span aria-hidden="true" className="pt-6 text-[48px] font-display font-black leading-none tracking-[-0.045em]">
                   Scription
                 </span>
                 <span aria-hidden="true" className="mt-6 block h-px w-16 bg-[#3a3a3a]" />
-                <h1 tabIndex={-1} className="pt-5 text-[22px] font-semibold leading-7 outline-none">
+                <h1 tabIndex={-1} className="pt-5 text-[22px] font-display font-semibold leading-7 outline-none">
                   {t("Entre para começar")}
                 </h1>
                 <p className="max-w-[300px] pt-2 text-[15px] leading-[21px]" style={{ color: c.muted }}>
@@ -264,7 +264,7 @@ const ctaBase =
 
 function Title({ children }: { children: React.ReactNode }) {
   return (
-    <h1 tabIndex={-1} className="pt-7 text-[44px] font-bold leading-[1.06] tracking-[-0.04em] outline-none [text-wrap:balance]">
+    <h1 tabIndex={-1} className="pt-7 text-[44px] font-display font-bold leading-[1.06] tracking-[-0.04em] outline-none [text-wrap:balance]">
       {children}
     </h1>
   );
@@ -347,7 +347,7 @@ function Art({ kind }: { kind: ArtKind }) {
     return (
       <div className="flex flex-col">
         <span className="pt-6 text-[15px] text-[#a3a3a3]">{t("Total do mês")}</span>
-        <span className="pt-1 text-[56px] font-black leading-[64px] tracking-[-0.045em] tabular-nums">
+        <span className="pt-1 text-[56px] font-display font-black leading-[64px] tracking-[-0.045em] tabular-nums">
           <CountUp to={total} />
         </span>
         <div className="flex gap-1 pt-5">
@@ -443,7 +443,7 @@ function Art({ kind }: { kind: ArtKind }) {
             <span className="text-[14px] text-[#a3a3a3]">{t("{v} no dia {d}", { v: brl(44.9), d: 12 })}</span>
           </span>
         </motion.div>
-        <span className="pt-6 text-[20px] font-bold capitalize">{monthName(11)}</span>
+        <span className="pt-6 text-[20px] font-display font-bold capitalize">{monthName(11)}</span>
         <div className="grid grid-cols-7 gap-y-2 pt-3 text-center text-[15px]">
           {week.map((d, i) => (
             <span key={i} className="pb-1 text-[13px] font-medium text-[#666666]">{d}</span>
@@ -483,7 +483,7 @@ function Art({ kind }: { kind: ArtKind }) {
   return (
     <div className="flex flex-col">
       <span className="pt-6 text-[15px] text-[#a3a3a3]">{t("Por ano")}</span>
-      <span className="pt-1 text-[56px] font-black leading-[64px] tracking-[-0.045em] tabular-nums">
+      <span className="pt-1 text-[56px] font-display font-black leading-[64px] tracking-[-0.045em] tabular-nums">
         <CountUp to={3560.4} delay={0.3} />
       </span>
       {/* Como no Figma: barras de 114 a 222px, a 26px do número, com a letra do mês 12px abaixo. */}
@@ -522,7 +522,7 @@ function EmailLogin({ onDone }: { onDone: (p: Profile) => void }) {
         if (!er.name && !er.email) onDone({ name: name.trim(), email: email.trim(), provider: "email" });
       }}
     >
-      <h1 tabIndex={-1} className="pt-4 text-[32px] font-bold leading-[1.1] tracking-[-0.035em] text-text outline-none">
+      <h1 tabIndex={-1} className="pt-4 text-[32px] font-display font-bold leading-[1.1] tracking-[-0.035em] text-text outline-none">
         {t("Entrar com e-mail")}
       </h1>
       <TextField label={t("Nome")} value={name} onChange={(e) => setName(e.target.value)} error={errors.name} autoComplete="name" />
