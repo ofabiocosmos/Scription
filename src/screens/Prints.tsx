@@ -1,8 +1,8 @@
 "use client";
 
-import { Check, ChevronLeft, ImagePlus, X } from "lucide-react";
+import { Check, ChevronLeft, Plus, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/ui/Logo";
 import { Button, Card, Checkbox, Divider, IconButton } from "@/components/ui/primitives";
 import { getService, money, type Service } from "@/lib/data";
@@ -16,7 +16,10 @@ const MAX = 10;
 const STEPS = ["Lendo os textos", "Reconhecendo serviços", "Conferindo valores e datas"];
 const STEP_MS = 1100;
 
-type Shot = { id: number; url: string };
+/* Os prints do protótipo já vêm escolhidos, como no Figma: a pessoa não sobe imagens próprias. Dá para tirar um
+   print e trazê-lo de volta pelo "Escolher mais prints", que só devolve os que foram tirados. */
+const DEMO_SHOTS = [1, 2, 3];
+type Shot = { id: number };
 type Phase = "escolher" | "lendo" | "encontrados";
 
 /** Não encontrou → Enviar prints: escolher imagens, leitura animada e lista para conferir. */
@@ -24,32 +27,14 @@ export function Prints() {
   const { state } = useStore();
   const { go, back } = useRouter();
   const [phase, setPhase] = useState<Phase>("escolher");
-  const [shots, setShots] = useState<Shot[]>([]);
-  const urls = useRef<string[]>([]);
-  const seq = useRef(0);
-  const inputId = useId();
+  const [shots, setShots] = useState<Shot[]>(() => DEMO_SHOTS.map((id) => ({ id })));
 
   const apps = FOUND.map(getService).filter((s): s is Service => !!s);
   const owned = new Set(state.subs.map((s) => s.serviceId));
   const [picked, setPicked] = useState<string[]>(() => apps.filter((a) => !owned.has(a.id)).map((a) => a.id));
   const queue = apps.map((a) => a.id).filter((id) => picked.includes(id));
 
-  // Libera as imagens ao sair da tela.
-  useEffect(() => () => urls.current.forEach((u) => URL.revokeObjectURL(u)), []);
-
-  const add = (files: FileList | null) => {
-    if (!files) return;
-    const next = [...files]
-      .filter((f) => f.type.startsWith("image/"))
-      .slice(0, MAX - shots.length)
-      .map((f) => {
-        const url = URL.createObjectURL(f);
-        urls.current.push(url);
-        seq.current += 1;
-        return { id: seq.current, url };
-      });
-    setShots((s) => [...s, ...next]);
-  };
+  const restore = () => setShots(DEMO_SHOTS.map((id) => ({ id })));
 
   const title = phase === "escolher" ? t("Enviar prints") : phase === "lendo" ? t("Lendo os prints") : t("Encontrados nos prints");
 
@@ -88,8 +73,7 @@ export function Prints() {
                       exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.12 } }}
                       className="relative aspect-[9/17] overflow-hidden rounded-md border border-divider bg-subtle"
                     >
-                      {/* eslint-disable-next-line @next/next/no-img-element -- imagem local escolhida agora (blob:) */}
-                      <img src={s.url} alt={t("Print {n}", { n: i + 1 })} className="size-full object-cover" />
+                      <PrintMock label={t("Print {n}", { n: i + 1 })} />
                       <button
                         type="button"
                         onClick={() => setShots((all) => all.filter((x) => x.id !== s.id))}
@@ -105,26 +89,16 @@ export function Prints() {
             </Card>
           )}
 
-          {shots.length < MAX && (
-            <label
-              htmlFor={inputId}
+          {shots.length < DEMO_SHOTS.length && (
+            <button
+              type="button"
+              onClick={restore}
               className="field flex cursor-pointer flex-col items-center gap-1.5 rounded-xl border-[1.5px] border-dashed border-text-2/60 px-4 py-5 text-center"
             >
-              <ImagePlus size={24} strokeWidth={1.75} aria-hidden="true" className="text-text" />
+              <Plus size={24} strokeWidth={1.75} aria-hidden="true" className="text-text" />
               <span className="t-strong text-text">{shots.length ? t("Escolher mais prints") : t("Escolher prints")}</span>
               <span className="t-caption text-text-2">{t("PNG ou JPG da galeria")}</span>
-              <input
-                id={inputId}
-                type="file"
-                accept="image/*"
-                multiple
-                className="sr-only"
-                onChange={(e) => {
-                  add(e.target.files);
-                  e.target.value = "";
-                }}
-              />
-            </label>
+            </button>
           )}
 
           <div className="min-h-4 flex-1" aria-hidden="true" />
@@ -134,7 +108,7 @@ export function Prints() {
         </>
       )}
 
-      {phase === "lendo" && <Reading shot={shots[0]?.url} apps={apps.slice(0, 3)} onDone={() => setPhase("encontrados")} onCancel={() => setPhase("escolher")} />}
+      {phase === "lendo" && <Reading apps={apps.slice(0, 3)} onDone={() => setPhase("encontrados")} onCancel={() => setPhase("escolher")} />}
 
       {phase === "encontrados" && (
         <>
@@ -189,7 +163,7 @@ export function Prints() {
 }
 
 /** Leitura simulada: a faixa vinho passa pelo print, as etapas viram check e os apps aparecem em pílulas. */
-function Reading({ shot, apps, onDone, onCancel }: { shot?: string; apps: Service[]; onDone: () => void; onCancel: () => void }) {
+function Reading({ apps, onDone, onCancel }: { apps: Service[]; onDone: () => void; onCancel: () => void }) {
   const reduce = useReducedMotion();
   const [done, setDone] = useState(0);
   const doneCb = useRef(onDone);
@@ -214,10 +188,7 @@ function Reading({ shot, apps, onDone, onCancel }: { shot?: string; apps: Servic
       <p className="t-body text-text-2">{t("A IA está lendo os prints para encontrar suas assinaturas. Leva poucos segundos.")}</p>
       <Card as="div" className="relative h-[300px] overflow-hidden">
         <div className="absolute left-1/2 top-5 h-[260px] w-[140px] -translate-x-1/2 overflow-hidden rounded-lg border border-divider bg-subtle">
-          {shot && (
-            // eslint-disable-next-line @next/next/no-img-element -- imagem local escolhida agora (blob:)
-            <img src={shot} alt="" className="size-full object-cover" />
-          )}
+          <PrintMock />
           {!reduce && (
             <motion.div
               aria-hidden="true"
@@ -285,5 +256,27 @@ function Reading({ shot, apps, onDone, onCancel }: { shot?: string; apps: Servic
         {t("Cancelar")}
       </button>
     </>
+  );
+}
+
+/** Print ilustrado do protótipo, igual ao do Figma: seis linhas de bolinha e traço em cinza sobre o fundo sutil. */
+const MOCK_BARS = [33, 50, 43, 35, 52, 45];
+function PrintMock({ label }: { label?: string }) {
+  return (
+    <svg
+      viewBox="0 0 100 190"
+      preserveAspectRatio="xMidYMin meet"
+      className="size-full"
+      role={label ? "img" : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
+    >
+      {MOCK_BARS.map((w, i) => (
+        <g key={i} className="fill-text-2">
+          <circle cx={16} cy={24 + i * 26} r={6} />
+          <rect x={28} y={21 + i * 26} width={w} height={6} rx={3} />
+        </g>
+      ))}
+    </svg>
   );
 }

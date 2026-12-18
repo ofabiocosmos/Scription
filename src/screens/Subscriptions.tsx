@@ -106,7 +106,7 @@ export function Subscriptions() {
         {undo && (
           <Toast
             key={undo.key}
-            message={t("{name} excluída", { name: undo.sub.name })}
+            message={t("Você removeu {name}", { name: undo.sub.name })}
             action={t("Desfazer")}
             onAction={() => {
               dispatch({ type: "restore", sub: undo.sub, index: undo.index });

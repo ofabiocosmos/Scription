@@ -285,3 +285,8 @@ select {
   transition: width 320ms cubic-bezier(0.3, 1.2, 0.4, 1), opacity 220ms ease;}
 
 .rct-sep[data-on] { width: 0.26em; opacity: 1; }
+
+/* Fundo do login: cada fileira corre em loop contínuo. Vai de 0 a -50% porque a fileira está repetida duas vezes. */
+@keyframes login-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.login-marquee { animation: login-marquee 20s linear infinite; will-change: transform; }
+@media (prefers-reduced-motion: reduce) { .login-marquee { animation: none; } }

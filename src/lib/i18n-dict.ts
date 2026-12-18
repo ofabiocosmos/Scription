@@ -127,6 +127,7 @@ export const DICT: Record<string, Entry> = {
   "Valor do orçamento. Arraste para cima ou para baixo, ou aperte Enter para digitar.": e("Budget amount. Drag up or down, or press Enter to type.", "Valor del presupuesto. Arrastra hacia arriba o abajo, o pulsa Enter para escribir."),
   "Digite o valor e toque fora para voltar.": e("Type the amount and tap outside to go back.", "Escribe el valor y toca fuera para volver."),
   "Arraste o valor ou use − e +. Toque nele para digitar.": e("Drag the amount or use − and +. Tap it to type.", "Arrastra el valor o usa − y +. Tócalo para escribir."),
+  "Você removeu {name}": e("You removed {name}", "Eliminaste {name}"),
   "Resumo do mês": e("Month summary", "Resumen del mes"),
   "Total": e("Total", "Total"),
   "até {d}": e("until {d}", "hasta {d}"),

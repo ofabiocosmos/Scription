@@ -190,9 +190,10 @@ export function Welcome() {
   );
 }
 
-/* Fundo do login: 34 serviços diferentes, cada um uma vez só, em fileiras na diagonal de 14°.
-   Em cinza e escurecidos, para o logo e o texto lerem bem. As fileiras vão e voltam devagar,
-   uma em cada sentido (vai e volta em vez de girar em loop, assim nada se repete na tela). */
+/* Fundo do login: 34 serviços diferentes em fileiras na diagonal de 14°, em cinza e escurecidos para o logo e o
+   texto lerem bem. Cada fileira corre sem parar, uma em cada sentido, em loop contínuo (sem o vai e volta, que parava
+   nas pontas e parecia travar). O loop repete a fileira duas vezes, mas as cópias ficam a 576px ou mais uma da outra
+   e uma fileira mostra no máximo uns 415px na tela, então nunca aparece o mesmo serviço duas vezes ao mesmo tempo. */
 const LOGIN_LOGOS: [string, string][] = [
   ["tidal", "Tidal"], ["netflix", "Netflix"], ["spotify", "Spotify"], ["disney", "Disney+"], ["chatgpt", "ChatGPT"],
   ["crunchyroll", "Crunchyroll"], ["applemusic", "Apple Music"], ["max", "HBO Max"], ["claude", "Claude"], ["xbox", "Xbox"],
@@ -214,22 +215,31 @@ const LOGIN_ROWS = (() => {
 })();
 
 function LoginArt() {
-  const reduce = useReducedMotion();
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-      <div className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 rotate-[14deg] flex-col gap-5 grayscale">
+      <div className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 rotate-[14deg] flex-col gap-5">
         {LOGIN_ROWS.map((row, r) => (
-          <motion.div
-            key={r}
-            className="flex gap-5"
-            style={{ paddingLeft: r % 2 ? 72 : 0, paddingRight: r % 2 ? 0 : 72 }}
-            animate={reduce ? undefined : { x: r % 2 ? [-44, 44] : [44, -44] }}
-            transition={{ duration: 9 + (r % 3) * 1.5, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" }}
-          >
-            {row.map(([k, n]) => (
-              <Logo key={k} logo={k} name={n} size={124} />
-            ))}
-          </motion.div>
+          // Só transform anima, e o cinza fica dentro da camada que se move: o navegador pinta a fileira uma vez e
+          // só a desloca. O filtro na caixa de fora era repintado a cada quadro, e isso fazia travar.
+          <div key={r} style={{ marginLeft: r % 2 ? -72 : 72 }}>
+            {/* Animação em CSS (login-marquee, no globals.css): o navegador roda no compositor, então não engasga
+                quando a página está ocupada. ~30 a 40px por segundo, dá para ver passando sem disputar com o título. */}
+            <div
+              className="login-marquee flex w-max"
+              style={{ animationDuration: `${(row.length * 144) / (30 + (r % 3) * 5)}s`, animationDirection: r % 2 ? "reverse" : "normal" }}
+            >
+              <div className="flex grayscale">
+                {[0, 1].flatMap((copy) =>
+                  row.map(([k, n]) => (
+                    // espaço à direita de cada um (não gap), para as duas metades terem a mesma largura e o loop não pular
+                    <span key={`${k}-${copy}`} className="shrink-0 pr-5">
+                      <Logo logo={k} name={n} size={124} />
+                    </span>
+                  )),
+                )}
+              </div>
+            </div>
+          </div>
         ))}
       </div>
       <div className="absolute inset-0 bg-[#161616]/[0.86]" />
@@ -462,15 +472,16 @@ function Art({ kind }: { kind: ArtKind }) {
   return (
     <div className="flex flex-col">
       <span className="pt-6 text-[15px] text-[#a3a3a3]">{t("Por ano")}</span>
-      <span className="pt-1 text-[48px] font-black leading-[56px] tracking-[-0.045em] tabular-nums">
+      <span className="pt-1 text-[56px] font-black leading-[64px] tracking-[-0.045em] tabular-nums">
         <CountUp to={3560.4} delay={0.3} />
       </span>
-      <div className="flex h-[200px] items-end gap-2 pt-8">
+      {/* Como no Figma: barras de 114 a 222px, a 26px do número, com a letra do mês 12px abaixo. */}
+      <div className="flex items-end gap-2 pt-[26px]">
         {months.map((v, i) => (
-          <span key={i} className="flex flex-1 flex-col items-center gap-2">
+          <span key={i} className="flex flex-1 flex-col items-center gap-3">
             <motion.span
               className="w-full rounded-[6px]"
-              style={{ height: (v - 180) * 1.5, background: i === 11 ? "#fafafa" : "#3a3a3a", transformOrigin: "50% 100%" }}
+              style={{ height: Math.round((v - 180) * 1.9), background: i === 11 ? "#fafafa" : "#3a3a3a", transformOrigin: "50% 100%" }}
               initial={reduce ? false : { scaleY: 0 }}
               animate={{ scaleY: 1 }}
               transition={{ type: "spring", stiffness: 220, damping: 26, delay: 0.1 + i * 0.06 }}
