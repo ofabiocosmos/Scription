@@ -52,7 +52,7 @@ export function Catalog() {
       </div>
 
       {/* Linha rolável: os filtros não empurram a grade para baixo. */}
-      <div role="group" aria-label={t("Filtrar por categoria")} data-drag-scroll className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-1">
+      <div role="group" aria-label={t("Filtrar por categoria")} data-drag-scroll className="no-scrollbar -mx-4 flex overflow-x-auto px-1.5 py-1">
         {(["Todos", ...CATEGORIES] as const).map((c) => (
           <Chip key={c} selected={filter === c} onClick={() => setFilter(c)} className="shrink-0">
             {t(c)}

@@ -90,12 +90,15 @@ export function SelectedDot({ on, className = "bottom-0.5" }: { on: boolean; cla
   );
 }
 
+/* Aba de filtro. O respiro de 10px de cada lado faz parte da área de toque; entre duas abas os respiros somam os
+   20px do Figma. A fileira compensa o respiro da primeira aba (px-1.5 com -mx-4), então o texto dela começa na
+   mesma linha do título e da lista. */
 export function Chip({ selected, className = "", ...rest }: React.ButtonHTMLAttributes<HTMLButtonElement> & { selected: boolean }) {
   return (
     <button
       type="button"
       aria-pressed={selected}
-      className={`relative h-11 cursor-pointer px-3 text-[15px] leading-5 ${press} ${
+      className={`relative h-11 cursor-pointer px-2.5 text-[15px] leading-5 ${press} ${
         selected ? "font-semibold text-text" : "font-medium text-text-2"
       } ${className}`}
       {...rest}
