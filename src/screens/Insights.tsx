@@ -1,8 +1,8 @@
 "use client";
 
 import { ChevronLeft } from "lucide-react";
-import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
-import { useEffect, useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import { useState } from "react";
 import { DiagonalArt } from "@/components/ui/details";
 import { Card, Divider, IconButton, Segmented, Section } from "@/components/ui/primitives";
 import {
@@ -36,22 +36,23 @@ import { Screen, TopBar } from "./shared";
 type View = "servico" | "categoria";
 type Item = { key: string; name: string; value: number; color: string; subId?: string };
 
-/* ---------- Anel: o gráfico tem a forma da marca (anel aberto de 315°, com o ponto) ---------- */
+/* ---------- Anel aberto de 315°: a parte escolhida engorda para dentro, sem marcador ---------- */
 const SIZE = 240;
 const THICK = 26;
-const R = (SIZE - THICK) / 2 - 10; // folga para a parte selecionada engrossar e para o ponto
+const R = (SIZE - THICK) / 2 - 2;
+const THICK_ON = THICK * 1.5; // a parte escolhida fica 1,5× mais grossa, crescendo só para dentro
+const R_ON = R + THICK / 2 - THICK_ON / 2; // mantém a borda de fora alinhada
 const C = SIZE / 2;
-const START = -Math.PI / 4; // começa no alto, à direita (onde fica o ponto na marca)
+const START = -Math.PI / 4; // começa no alto, à direita
 const SPAN = (Math.PI * 7) / 4; // 315°: a abertura do anel fica entre 12h e 1h30
-const REST = START - (2 * Math.PI - SPAN) / 2; // ponto parado no meio da abertura
 const GAP = 0.04;
-const INNER = Math.floor(2 * (R - (THICK + 8) / 2) * 0.8);
+const INNER = Math.floor(2 * (R_ON - THICK_ON / 2) * 0.82);
 
-const pt = (a: number) => [C + R * Math.cos(a), C + R * Math.sin(a)] as const;
-function arc(a0: number, a1: number) {
-  const [x0, y0] = pt(a0);
-  const [x1, y1] = pt(a1);
-  return `M${x0} ${y0}A${R} ${R} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${x1} ${y1}`;
+const pt = (a: number, r: number) => [C + r * Math.cos(a), C + r * Math.sin(a)] as const;
+function arc(a0: number, a1: number, r = R) {
+  const [x0, y0] = pt(a0, r);
+  const [x1, y1] = pt(a1, r);
+  return `M${x0} ${y0}A${r} ${r} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${x1} ${y1}`;
 }
 const pct = (v: number, tot: number) => (tot > 0 ? Math.round((v / tot) * 100) : 0);
 const signed = (v: number) => `${v >= 0 ? "+" : "−"}${money(Math.abs(v))}`;
@@ -308,15 +309,6 @@ function Distribution({
   });
   const selected = slices.find((s) => s.key === sel) ?? null;
 
-  // O ponto da marca desliza pelo anel até o meio da parte escolhida.
-  const angle = useMotionValue(REST);
-  const cx = useTransform(angle, (a) => C + R * Math.cos(a));
-  const cy = useTransform(angle, (a) => C + R * Math.sin(a));
-  const target = selected ? (selected.a0 + selected.a1) / 2 : REST;
-  useEffect(() => {
-    const c = animate(angle, target, reduce ? { duration: 0 } : { type: "spring", stiffness: 170, damping: 22 });
-    return () => c.stop();
-  }, [target, reduce, angle]);
 
   const toggle = (key: string) => setSel((k) => (k === key ? null : key));
 
@@ -333,12 +325,11 @@ function Distribution({
             return (
               <motion.path
                 key={s.key}
-                d={arc(s.a0, s.a1)}
                 fill="none"
                 stroke={s.color}
                 strokeLinecap="butt"
-                initial={reduce ? false : { pathLength: 0 }}
-                animate={{ pathLength: 1, strokeWidth: on ? THICK + 8 : THICK, opacity: dim ? 0.3 : 1 }}
+                initial={reduce ? false : { pathLength: 0, d: arc(s.a0, s.a1) }}
+                animate={{ pathLength: 1, d: arc(s.a0, s.a1, on ? R_ON : R), strokeWidth: on ? THICK_ON : THICK, opacity: dim ? 0.3 : 1 }}
                 transition={{ pathLength: { duration: 0.6, delay: i * 0.05, ease: [0.22, 1, 0.36, 1] }, default: { type: "spring", stiffness: 400, damping: 32 } }}
                 className="cursor-pointer"
                 style={{ pointerEvents: "stroke" }}
@@ -346,7 +337,6 @@ function Distribution({
               />
             );
           })}
-          <motion.circle cx={cx} cy={cy} r={THICK * 0.55} fill="var(--accent)" stroke="var(--card)" strokeWidth={3} />
         </svg>
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center" aria-live="polite">
           <div className="flex flex-col items-center text-center" style={{ width: INNER }}>
@@ -367,15 +357,13 @@ function Distribution({
         </div>
       </div>
 
-      <p className="t-caption text-center text-text-2">
-        {selected?.subId ? (
+      {selected?.subId && (
+        <p className="text-center">
           <button type="button" onClick={() => onOpen(selected.subId!)} className="t-strong h-11 cursor-pointer rounded-full px-3 text-text underline underline-offset-4">
             {t("Abrir {name}", { name: selected.name })}
           </button>
-        ) : (
-          t("Toque numa parte do anel ou num item da lista.")
-        )}
-      </p>
+        </p>
+      )}
 
       <ul>
         {slices.map((s) => (

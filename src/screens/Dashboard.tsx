@@ -29,7 +29,7 @@ export function Dashboard() {
   const weekSum = week.reduce((tot, s) => tot + myPrice(s), 0);
 
   const pill =
-    "t-strong inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-[12px] px-3 text-text transition-transform duration-150 active:scale-[0.97] motion-reduce:active:scale-100";
+    "t-strong inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-[14px] bg-subtle px-3 text-text transition-transform duration-150 active:scale-[0.97] motion-reduce:active:scale-100";
 
   return (
     <>
@@ -74,7 +74,7 @@ export function Dashboard() {
               <Divider />
             </div>
             <BudgetBar used={total} budget={state.budget} />
-            <div className="mt-3 flex gap-2">
+            <div className="mt-5 flex gap-2">
               <button type="button" onClick={() => setSheet(true)} aria-label={t("Ajustar orçamento")} className={pill}>
                 <Pencil size={16} strokeWidth={1.75} aria-hidden="true" />
                 {t("Ajustar")}
