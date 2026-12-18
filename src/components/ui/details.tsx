@@ -38,7 +38,7 @@ export function GiantTotal({ value }: { value: number }) {
   return (
     <p className="flex items-baseline gap-1 text-text">
       <span className="text-[20px] font-semibold leading-none text-text-2">R$</span>
-      <span aria-hidden="true" className={`font-semibold tabular-nums tracking-[-0.03em] ${size}`}>
+      <span aria-hidden="true" className={`font-semibold tabular-nums tracking-[-0.045em] ${size}`}>
         {text}
       </span>
       <span className="sr-only">{money(value)}</span>

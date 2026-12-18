@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { Geist } from "next/font/google";
+import { Geom } from "next/font/google";
 import "./globals.css";
 
-const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
+const geom = Geom({ variable: "--font-geom", subsets: ["latin", "latin-ext"] });
 
 export const metadata: Metadata = {
   title: "Scription — suas assinaturas num só lugar",
@@ -17,7 +17,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pt-BR" className={`${geist.variable} h-full`}>
+    <html lang="pt-BR" className={`${geom.variable} h-full`}>
       <body className="h-full">{children}</body>
     </html>
   );

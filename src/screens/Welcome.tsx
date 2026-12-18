@@ -128,7 +128,7 @@ export function Welcome() {
               <div className="min-h-[360px] flex-1 pt-6" aria-hidden="true">
                 <Art kind={STEPS[step].art} />
               </div>
-              <h1 tabIndex={-1} className="pt-6 text-[34px] font-bold leading-[38px] tracking-[-0.02em] outline-none [text-wrap:balance]">
+              <h1 tabIndex={-1} className="pt-6 text-[34px] font-bold leading-[38px] tracking-[-0.035em] outline-none [text-wrap:balance]">
                 {t(STEPS[step].title)}
               </h1>
               <p className="pt-3 text-[17px] leading-6" style={{ color: c.muted }}>
@@ -148,7 +148,7 @@ export function Welcome() {
                 <span aria-hidden="true" className="flex size-[120px] items-center justify-center rounded-[30px] bg-[#fafafa] text-[#161616]">
                   <Mark size={84} />
                 </span>
-                <span aria-hidden="true" className="pt-6 text-[48px] font-black leading-none tracking-[-0.03em]">
+                <span aria-hidden="true" className="pt-6 text-[48px] font-black leading-none tracking-[-0.045em]">
                   Scription
                 </span>
                 <span aria-hidden="true" className="mt-6 block h-px w-16 bg-[#3a3a3a]" />
@@ -243,7 +243,7 @@ const ctaBase =
 
 function Title({ children }: { children: React.ReactNode }) {
   return (
-    <h1 tabIndex={-1} className="pt-7 text-[44px] font-bold leading-[1.06] tracking-[-0.025em] outline-none [text-wrap:balance]">
+    <h1 tabIndex={-1} className="pt-7 text-[44px] font-bold leading-[1.06] tracking-[-0.04em] outline-none [text-wrap:balance]">
       {children}
     </h1>
   );
@@ -326,7 +326,7 @@ function Art({ kind }: { kind: ArtKind }) {
     return (
       <div className="flex flex-col">
         <span className="pt-6 text-[15px] text-[#a3a3a3]">{t("Total do mês")}</span>
-        <span className="pt-1 text-[56px] font-black leading-[64px] tracking-[-0.03em] tabular-nums">
+        <span className="pt-1 text-[56px] font-black leading-[64px] tracking-[-0.045em] tabular-nums">
           <CountUp to={total} />
         </span>
         <div className="flex gap-1 pt-5">
@@ -462,7 +462,7 @@ function Art({ kind }: { kind: ArtKind }) {
   return (
     <div className="flex flex-col">
       <span className="pt-6 text-[15px] text-[#a3a3a3]">{t("Por ano")}</span>
-      <span className="pt-1 text-[48px] font-black leading-[56px] tracking-[-0.03em] tabular-nums">
+      <span className="pt-1 text-[48px] font-black leading-[56px] tracking-[-0.045em] tabular-nums">
         <CountUp to={3560.4} delay={0.3} />
       </span>
       <div className="flex h-[200px] items-end gap-2 pt-8">
@@ -500,7 +500,7 @@ function EmailLogin({ onDone }: { onDone: (p: Profile) => void }) {
         if (!er.name && !er.email) onDone({ name: name.trim(), email: email.trim(), provider: "email" });
       }}
     >
-      <h1 tabIndex={-1} className="pt-4 text-[32px] font-bold leading-[1.1] tracking-[-0.02em] text-text outline-none">
+      <h1 tabIndex={-1} className="pt-4 text-[32px] font-bold leading-[1.1] tracking-[-0.035em] text-text outline-none">
         {t("Entrar com e-mail")}
       </h1>
       <TextField label={t("Nome")} value={name} onChange={(e) => setName(e.target.value)} error={errors.name} autoComplete="name" />
