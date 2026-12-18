@@ -4,10 +4,10 @@ import { ChartPie, Pencil } from "lucide-react";
 import { AnimatePresence } from "motion/react";
 import { useState } from "react";
 import { BudgetSheet } from "@/components/ui/BudgetSheet";
-import { DiagonalArt, GiantTotal, SpendStrip } from "@/components/ui/details";
-import { BudgetBar, StatCard, SubscriptionRow } from "@/components/ui/blocks";
-import { Button, Card, Divider, Section } from "@/components/ui/primitives";
-import { brl, cap, daysUntil, getService, inTrial, trialBadge, money, monthName, monthlyTotal, myPrice, parseDate, planName, relative, shortDate, TODAY, upcoming } from "@/lib/data";
+import { DiagonalArt, GiantTotal, MarkBars } from "@/components/ui/details";
+import { LEVEL_BG, StatCard, SubscriptionRow } from "@/components/ui/blocks";
+import { Button, Card, Section } from "@/components/ui/primitives";
+import { brl, budgetLevel, cap, daysUntil, getService, inTrial, trialBadge, money, monthName, monthlyTotal, myPrice, parseDate, planName, relative, shortDate, TODAY, upcoming } from "@/lib/data";
 import { plural, t } from "@/lib/i18n";
 import { useRouter, useStore } from "@/lib/store";
 import { Screen } from "./shared";
@@ -27,9 +27,11 @@ export function Dashboard() {
     return d >= 0 && d <= 7;
   });
   const weekSum = week.reduce((tot, s) => tot + myPrice(s), 0);
+  const level = budgetLevel(total, state.budget);
+  const pct = state.budget > 0 ? Math.round((total / state.budget) * 100) : 0;
 
   const pill =
-    "t-strong inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-[14px] bg-subtle px-3 text-text transition-transform duration-150 active:scale-[0.97] motion-reduce:active:scale-100";
+    "t-strong inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-[14px] bg-card/12 px-3 text-card transition-transform duration-150 active:scale-[0.97] motion-reduce:active:scale-100";
 
   return (
     <>
@@ -39,7 +41,8 @@ export function Dashboard() {
       </h1>
 
       <Section id="resumo" title={t("Resumo do mês")}>
-      <Card as="div" className="flex flex-col gap-1 p-5">
+      {/* O mês na forma da marca, invertido como o ícone do app: cartão escuro no tema claro e claro no escuro. */}
+      <div className="flex flex-col gap-1 rounded-lg bg-text p-5 text-card">
         {/* O total leva aos Insights (o mesmo que o botão Insights, mais abaixo). */}
         <button
           type="button"
@@ -49,32 +52,38 @@ export function Dashboard() {
           className="-m-2 flex cursor-pointer flex-col gap-1 rounded-lg p-2 text-left transition-transform duration-150 active:scale-[0.98] motion-reduce:active:scale-100"
         >
           <span className="flex items-baseline justify-between gap-3">
-            <span className="t-caps text-text-2">{t("Total mensal")}</span>
-            <span className="t-caption text-text-2">{month}</span>
+            <span className="t-caption text-card/70">{month}</span>
+            {state.budget > 0 && subs.length > 0 && (
+              <span className="t-caption flex items-center gap-1.5 text-card/70">
+                <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${LEVEL_BG[level]}`} />
+                {level === "over"
+                  ? t("{v} acima do orçamento", { v: brl(total - state.budget) })
+                  : t("{p}% de {v}", { p: pct, v: brl(state.budget) })}
+              </span>
+            )}
           </span>
-          <GiantTotal value={total} />
-        <span className="t-caption text-text-2">
-          {paid.length ? plural(paid.length, "1 inscrição ativa", "{n} inscrições ativas") : subs.length ? t("nada pago ainda") : t("nenhuma inscrição ainda")}
-        </span>
+          <GiantTotal value={total} invert />
         </button>
         {trials.length > 0 && (
           // Testes grátis ficam fora do total até acabarem; aqui mostra quanto passam a custar e quando.
           <button
             type="button"
             onClick={() => go(`/inscricao/${trials[0].id}`)}
-            className="t-strong -mx-1 min-h-11 cursor-pointer self-start rounded-sm px-1 text-left text-text"
+            className="t-strong -mx-1 min-h-11 cursor-pointer self-start rounded-sm px-1 text-left text-card"
           >
             {plural(trials.length, "+ 1 teste grátis · vira {v} em {d}", "+ {n} testes grátis · o primeiro vira {v} em {d}", { v: brl(myPrice(trials[0])), d: shortDate(parseDate(trials[0].nextDate)) })}
           </button>
         )}
-        {subs.length > 0 && (
+        {subs.length > 0 ? (
           <>
-            <SpendStrip subs={paid} />
-            <div className="py-3">
-              <Divider />
+            <div className="pt-3">
+              <MarkBars subs={paid} />
             </div>
-            <BudgetBar used={total} budget={state.budget} />
-            <div className="mt-5 flex gap-2">
+            <p className="t-caption pt-3 text-card/70">
+              {plural(paid.length, "1 inscrição ativa", "{n} inscrições ativas")}
+              {state.budget > 0 && level !== "over" && ` · ${t("{v} livres", { v: brl(state.budget - total) })}`}
+            </p>
+            <div className="mt-4 flex gap-2">
               <button type="button" onClick={() => setSheet(true)} aria-label={t("Ajustar orçamento")} className={pill}>
                 <Pencil size={16} strokeWidth={1.75} aria-hidden="true" />
                 {t("Ajustar")}
@@ -85,8 +94,10 @@ export function Dashboard() {
               </button>
             </div>
           </>
+        ) : (
+          <span className="t-caption text-card/70">{t("nenhuma inscrição ainda")}</span>
         )}
-      </Card>
+      </div>
       </Section>
 
       {subs.length === 0 ? (

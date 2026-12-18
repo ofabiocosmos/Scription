@@ -41,7 +41,8 @@ export function SubscriptionRow({
   );
 }
 
-const LEVEL_COLOR = { ok: "bg-status-ok", warn: "bg-status-warn", over: "bg-status-over" } as const;
+export const LEVEL_BG = { ok: "bg-status-ok", warn: "bg-status-warn", over: "bg-status-over" } as const;
+const LEVEL_COLOR = LEVEL_BG;
 
 export function BudgetBar({ used, budget }: { used: number; budget: number }) {
   const level = budgetLevel(used, budget);

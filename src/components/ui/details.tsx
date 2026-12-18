@@ -2,7 +2,7 @@
 
 import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
-import { money, monthlyValue, serviceColor, type Subscription } from "@/lib/data";
+import { money, monthlyValue, serviceColor, type Category, type Subscription } from "@/lib/data";
 import { Mark } from "./Mark";
 import { t } from "@/lib/i18n";
 
@@ -15,7 +15,7 @@ let lastShares: Record<string, number> = {};
  * Total do mês em destaque. Quando o valor muda (adicionar, excluir, desfazer), conta do antigo até o novo.
  * Com "reduzir movimento", só troca. Leitores de tela recebem só o valor final.
  */
-export function GiantTotal({ value }: { value: number }) {
+export function GiantTotal({ value, invert = false }: { value: number; invert?: boolean }) {
   const reduce = useReducedMotion();
   const [from] = useState(() => lastTotal ?? value);
   const mv = useMotionValue(from);
@@ -36,8 +36,8 @@ export function GiantTotal({ value }: { value: number }) {
   // Encolhe com valores longos para não estourar o card (ex.: 12.345,67).
   const size = money(value).length > 8 ? "text-[44px] leading-[52px]" : "text-[56px] leading-[62px]";
   return (
-    <p className="flex items-baseline gap-1 text-text">
-      <span className="text-[20px] font-semibold leading-none text-text-2">R$</span>
+    <p className={`flex items-baseline gap-1 ${invert ? "text-card" : "text-text"}`}>
+      <span className={`text-[20px] font-semibold leading-none ${invert ? "text-card/70" : "text-text-2"}`}>R$</span>
       <span aria-hidden="true" className={`font-semibold tabular-nums tracking-[-0.045em] ${size}`}>
         {text}
       </span>
@@ -79,6 +79,57 @@ export function SpendStrip({ subs }: { subs: Subscription[] }) {
       <p aria-hidden="true" className="t-caption text-text-2">
         {short}
       </p>
+    </div>
+  );
+}
+
+/**
+ * O mês na forma da marca: as três barras do logo, com os raios e o vão dele (grid 24: altura 11, raios 3 / 2,5 / 1,2,
+ * vão 1,5), cada uma do tamanho de uma parte do total. Com mais de três categorias, as duas maiores e "Outros".
+ */
+const MARK_H = 96;
+const MARK_K = MARK_H / 11;
+const MARK_RADII = [3, 2.5, 1.2].map((r) => r * MARK_K);
+export function MarkBars({ subs }: { subs: Subscription[] }) {
+  const reduce = useReducedMotion();
+  const byCat = new Map<Category, Subscription[]>();
+  for (const s of subs) byCat.set(s.category, [...(byCat.get(s.category) ?? []), s]);
+  const cats = [...byCat.entries()]
+    .map(([c, list]) => ({ name: t(c), list, v: list.reduce((a, s) => a + monthlyValue(s), 0) }))
+    .filter((c) => c.v > 0)
+    .sort((a, b) => b.v - a.v);
+  const groups =
+    cats.length > 3
+      ? [...cats.slice(0, 2), { name: t("Outros"), list: cats.slice(2).flatMap((c) => c.list), v: cats.slice(2).reduce((a, c) => a + c.v, 0) }]
+      : cats;
+  const total = groups.reduce((a, g) => a + g.v, 0);
+  if (!groups.length || total <= 0) return null;
+  const who = (list: Subscription[]) =>
+    list.length <= 2 ? list.map((s) => s.name).join(t(" e ")) : t("{n} serviços", { n: list.length });
+  const label = groups.map((g) => `${g.name} ${money(g.v)}`).join(" · ");
+  return (
+    <div className="flex w-full" style={{ height: MARK_H, gap: 1.5 * MARK_K }} role="img" aria-label={t("Gastos por categoria: {l}", { l: label })}>
+      {groups.map((g, i) => {
+        const share = g.v / total;
+        const wide = share > 0.4;
+        const tiny = share < 0.16;
+        return (
+          <motion.div
+            key={g.name}
+            className={`flex min-w-12 flex-col overflow-hidden bg-card text-text ${wide ? "items-start p-4" : "items-center px-1 py-4"}`}
+            style={{ borderRadius: MARK_RADII[i] }}
+            initial={reduce ? false : { flexGrow: 0, flexBasis: 0 }}
+            animate={{ flexGrow: g.v / total, flexBasis: 0 }}
+            transition={{ type: "spring", stiffness: 140, damping: 24, delay: reduce ? 0 : i * 0.08 }}
+          >
+            <span className={`w-full truncate font-semibold ${wide ? "text-[15px] leading-5" : `text-center ${tiny ? "text-[11px]" : "text-[12px]"} leading-4`}`}>{g.name}</span>
+            {wide && <span className="t-caption w-full truncate text-text-2">{who(g.list)}</span>}
+            <span className={`mt-auto font-medium tabular-nums ${wide ? "text-[15px] leading-5" : "text-[13px] leading-4"}`}>
+              {wide ? money(g.v) : Math.round(g.v)}
+            </span>
+          </motion.div>
+        );
+      })}
     </div>
   );
 }
