@@ -1,12 +1,14 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from "react";
-import { INITIAL_SUBSCRIPTIONS, noticesFor, type Subscription } from "./data";
+import { noticesFor, type Subscription } from "./data";
 import type { Lang } from "./i18n";
 
 export type Profile = { name: string; email: string; provider: "apple" | "google" | "email"; photo?: string };
 
-/* ---------- estado do app (em memória; o protótipo não salva nada) ---------- */
+/* ---------- estado do app ----------
+   O protótipo começa sem nenhuma inscrição, para a pessoa adicionar as dela. O que ela adicionar fica guardado
+   neste navegador (SUBS_KEY), junto com o idioma e a conta; o resto vive só na memória. */
 
 type State = {
   subs: Subscription[];
@@ -26,6 +28,8 @@ type State = {
 
 type Action =
   | { type: "add"; sub: Subscription }
+  /** Inscrições guardadas no navegador, lidas ao abrir. */
+  | { type: "load"; subs: Subscription[] }
   | { type: "update"; sub: Subscription }
   | { type: "remove"; id: string }
   /** Desfazer a exclusão: volta para a mesma posição. */
@@ -41,6 +45,8 @@ type Action =
 
 function reducer(s: State, a: Action): State {
   switch (a.type) {
+    case "load":
+      return { ...s, subs: a.subs };
     case "add":
       return { ...s, subs: [...s.subs, a.sub] };
     case "update":
@@ -72,11 +78,14 @@ function reducer(s: State, a: Action): State {
   }
 }
 
+/** A lista vazia do começo. Fica fixa para o app saber que ainda não houve nenhuma mudança a guardar. */
+export const NO_SUBS: Subscription[] = [];
+
 const StoreCtx = createContext<{ state: State; dispatch: React.Dispatch<Action> } | null>(null);
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [state, dispatch] = useReducer(reducer, {
-    subs: INITIAL_SUBSCRIPTIONS,
+    subs: NO_SUBS,
     budget: 500,
     reminders: true,
     alerts: { price: true, plan: true, news: true },
@@ -98,6 +107,7 @@ export function useStore() {
 /** Marca que o onboarding já foi feito (só neste navegador): depois disso o app abre no Painel. */
 export const ONBOARDED_KEY = "scription:onboarded";
 export const PROFILE_KEY = "scription:profile";
+export const SUBS_KEY = "scription:subs";
 
 /* ---------- navegação por hash (#/painel, #/inscricao/netflix ...) ---------- */
 

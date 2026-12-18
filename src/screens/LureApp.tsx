@@ -7,7 +7,7 @@ import { Cover } from "@/components/ui/Cover";
 import { NavBar } from "@/components/ui/NavBar";
 import { Tour } from "@/components/ui/Tour";
 import { LANG_KEY, LANGS, setCurrentLang, type Lang } from "@/lib/i18n";
-import { ONBOARDED_KEY, PROFILE_KEY, RouterProvider, StoreProvider, useRouter, useStore, type Direction } from "@/lib/store";
+import { NO_SUBS, ONBOARDED_KEY, PROFILE_KEY, RouterProvider, SUBS_KEY, StoreProvider, useRouter, useStore, type Direction } from "@/lib/store";
 import { Calendar } from "./Calendar";
 import { Catalog } from "./Catalog";
 import { News } from "./News";
@@ -98,6 +98,10 @@ function Shell() {
       const p = window.localStorage.getItem(PROFILE_KEY);
       if (p) dispatch({ type: "profile", profile: JSON.parse(p) });
     } catch {}
+    try {
+      const subs = window.localStorage.getItem(SUBS_KEY);
+      if (subs) dispatch({ type: "load", subs: JSON.parse(subs) });
+    } catch {}
     loaded.current = true;
   }, [dispatch]);
 
@@ -110,6 +114,16 @@ function Shell() {
       else window.localStorage.removeItem(PROFILE_KEY);
     } catch {}
   }, [state.lang, state.profile]);
+
+  // As inscrições ficam guardadas: recarregar a página não apaga o que a pessoa adicionou. Enquanto a lista ainda é
+  // a vazia do começo (NO_SUBS, a mesma referência), nada é gravado: senão a abertura apagaria a lista salva antes de
+  // ela ser lida. Qualquer mudança (adicionar, excluir, ler a salva) cria uma lista nova, e aí grava.
+  useEffect(() => {
+    if (state.subs === NO_SUBS) return;
+    try {
+      window.localStorage.setItem(SUBS_KEY, JSON.stringify(state.subs));
+    } catch {}
+  }, [state.subs]);
 
   return (
     <div data-app-root data-theme={state.theme} className="relative h-full w-full overflow-hidden bg-app text-text transition-colors duration-300">

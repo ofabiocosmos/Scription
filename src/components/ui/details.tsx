@@ -33,12 +33,15 @@ export function GiantTotal({ value, invert = false }: { value: number; invert?: 
   }, [value, reduce, mv]);
 
   const text = money(Math.round(shown * 100) / 100);
-  // Encolhe com valores longos para não estourar o card (ex.: 12.345,67).
-  const size = money(value).length > 8 ? "text-[44px] font-display leading-[52px]" : "text-[56px] font-display leading-[62px]";
+  // Encolhe com valores longos para não estourar o card: 56px até 999,99/9.999,99, 44px para 12.345,67 e 34px de
+  // 123.456,78 em diante (o total soma várias assinaturas, cada uma até R$ 9.999,99).
+  const len = money(value).length;
+  const size =
+    len > 9 ? "text-[34px] font-display leading-[42px]" : len > 8 ? "text-[44px] font-display leading-[52px]" : "text-[56px] font-display leading-[62px]";
   return (
     <p className={`flex items-baseline gap-1 ${invert ? "text-card" : "text-text"}`}>
       <span className={`text-[20px] font-display font-semibold leading-none ${invert ? "text-card/70" : "text-text-2"}`}>R$</span>
-      <span aria-hidden="true" className={`font-semibold tabular-nums tracking-[-0.045em] ${size}`}>
+      <span aria-hidden="true" className={`whitespace-nowrap font-semibold tabular-nums tracking-[-0.045em] ${size}`}>
         {text}
       </span>
       <span className="sr-only">{money(value)}</span>

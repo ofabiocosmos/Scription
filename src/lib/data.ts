@@ -142,6 +142,24 @@ const num = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFr
 export const money = (v: number) => num.format(v);
 export const brl = (v: number) => `R$\u00a0${num.format(v)}`; // espaço fixo: "R$" não quebra do valor
 
+/** Maior valor de uma assinatura (e de cada parte de um pagamento dividido): cabe em todas as linhas e cards. */
+export const MAX_PRICE = 9999.99;
+/** Maior orçamento: a soma de várias assinaturas pode passar de MAX_PRICE. */
+export const MAX_BUDGET = 99999.99;
+
+/**
+ * Máscara de moeda, preenchida a partir dos centavos (como no app do banco): digitar 4, 4, 9, 0 mostra 0,04,
+ * 0,44, 4,49 e 44,90. Só os dígitos contam, então a vírgula e os pontos se ajeitam sozinhos. Sem dígitos, volta
+ * vazio (o campo mostra o placeholder). Se o valor passar do limite, devolve null: quem chama mantém o anterior,
+ * e o campo simplesmente não aceita mais um dígito.
+ */
+export function maskMoney(input: string, max = MAX_PRICE): string | null {
+  const digits = input.replace(/\D/g, "").replace(/^0+/, "");
+  if (!digits) return "";
+  const v = Number(digits) / 100;
+  return v > max ? null : money(v);
+}
+
 export function parseMoney(s: string): number | null {
   const clean = s.replace(/[^\d,.-]/g, "").replace(/\./g, "").replace(",", ".");
   if (!clean) return null;

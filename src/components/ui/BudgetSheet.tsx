@@ -5,7 +5,7 @@ import { BudgetBar } from "@/components/ui/blocks";
 import { Button } from "@/components/ui/primitives";
 import { RollingCounter } from "@/components/ui/RollingCounter";
 import { Sheet } from "@/components/ui/Sheet";
-import { brl, money, parseMoney } from "@/lib/data";
+import { brl, MAX_BUDGET, maskMoney, money, parseMoney } from "@/lib/data";
 import { t } from "@/lib/i18n";
 
 const STEP = 50;
@@ -40,7 +40,7 @@ export function BudgetSheet({
   }, [typing]);
 
   const set = (v: number) => {
-    const n = Math.max(0, Math.round(v * 100) / 100);
+    const n = Math.min(MAX_BUDGET, Math.max(0, Math.round(v * 100) / 100));
     setValue(n);
     setDraft(money(n));
     setError(undefined);
@@ -72,11 +72,15 @@ export function BudgetSheet({
             <input
               ref={inputRef}
               id={inputId}
-              inputMode="decimal"
+              inputMode="numeric"
+              placeholder="0,00"
               value={draft}
+              // Máscara de moeda, como no valor da assinatura, mas até R$ 99.999,99 (a soma de várias).
               onChange={(e) => {
-                setDraft(e.target.value);
-                const v = parseMoney(e.target.value);
+                const masked = maskMoney(e.target.value, MAX_BUDGET);
+                if (masked === null) return;
+                setDraft(masked);
+                const v = parseMoney(masked);
                 if (v !== null) setValue(v);
               }}
               onBlur={() => {
@@ -96,6 +100,7 @@ export function BudgetSheet({
             onChange={set}
             step={STEP}
             min={STEP}
+            max={MAX_BUDGET}
             cell={64}
             corner={21}
             group={GROUP}

@@ -1,6 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { DiagonalArt } from "@/components/ui/details";
+import { Button, Card } from "@/components/ui/primitives";
+import { t } from "@/lib/i18n";
+import { useRouter } from "@/lib/store";
 
 /** Área rolável de uma tela. Move o foco para o título ao entrar (leitores de tela). */
 /** `tab`: tela de aba (header fixo em cima e barra embaixo). `withNav`: só reserva espaço embaixo. */
@@ -48,5 +52,24 @@ export function TopBar({ left, title, right }: { left: React.ReactNode; title: s
       </h1>
       {right ?? <span className="size-12" aria-hidden="true" />}
     </div>
+  );
+}
+
+/** Começo sem inscrições (Painel e Inscrições): a arte da marca, um texto e os dois caminhos para adicionar.
+    Os prints são o atalho: com um toque o app encontra várias assinaturas de uma vez. */
+export function EmptyStart({ title, text }: { title: string; text: string }) {
+  const { go } = useRouter();
+  return (
+    <Card className="flex flex-col items-center gap-3 px-5 pb-4 pt-8 text-center">
+      <DiagonalArt />
+      <p className="t-strong text-text">{title}</p>
+      <p className="t-caption text-text-2">{text}</p>
+      <Button className="w-full" onClick={() => go("/adicionar", "up")}>
+        {t("Adicionar inscrição")}
+      </Button>
+      <Button variant="secondary" className="h-11 underline underline-offset-4" onClick={() => go("/adicionar/prints", "up")}>
+        {t("Ou envie prints das cobranças")}
+      </Button>
+    </Card>
   );
 }

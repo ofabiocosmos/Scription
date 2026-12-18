@@ -95,6 +95,8 @@ export function Calendar() {
         </div>
       </Card>
 
+      {/* A legenda só explica os pontos; sem inscrições não há ponto nenhum no mês. */}
+      {state.subs.length > 0 && (
       <div className="flex gap-4 pt-1" aria-hidden="true">
         <span className="t-caption flex items-center gap-1.5 text-text-2">
           <span className="size-1.5 rounded-full bg-text" /> {t("A cobrar")}
@@ -103,6 +105,7 @@ export function Calendar() {
           <span className="size-1.5 rounded-full border-[1.5px] border-text-2" /> {t("Já cobrada")}
         </span>
       </div>
+      )}
 
       <div className="flex items-baseline justify-between pt-2" aria-live="polite">
         <h2 className="t-strong text-text">
@@ -112,7 +115,13 @@ export function Calendar() {
       </div>
 
       {daySubs.length === 0 ? (
-        <p className="t-caption text-text-2">{t("Nenhuma cobrança neste dia.")}</p>
+        state.subs.length === 0 ? (
+          <Card className="px-4 py-4">
+            <p className="t-body text-text-2">{t("Nada para pagar neste dia. As cobranças das suas assinaturas aparecem marcadas no calendário.")}</p>
+          </Card>
+        ) : (
+          <p className="t-caption text-text-2">{t("Nenhuma cobrança neste dia.")}</p>
+        )
       ) : (
         <Card className="px-4 py-1">
           {daySubs.map((s) => (

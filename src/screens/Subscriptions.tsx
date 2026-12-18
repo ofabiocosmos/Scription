@@ -24,7 +24,7 @@ import {
 } from "@/lib/data";
 import { useRouter, useStore } from "@/lib/store";
 import { plural, t } from "@/lib/i18n";
-import { Screen, Title } from "./shared";
+import { EmptyStart, Screen, Title } from "./shared";
 
 export function Subscriptions() {
   const { state, dispatch } = useStore();
@@ -47,6 +47,8 @@ export function Subscriptions() {
       <Screen label={t("Inscrições")} tab>
         <Title>{t("Inscrições")}</Title>
 
+        {/* Sem nenhuma inscrição não há o que filtrar: as abas só aparecem depois da primeira. */}
+        {state.subs.length > 0 && (
         <div role="group" aria-label={t("Filtrar por categoria")} data-drag-scroll className="no-scrollbar -mx-4 flex overflow-x-auto px-1.5 py-1">
           {(["Todas", ...CATEGORIES] as const).map((c) => (
             <Chip key={c} selected={filter === c} onClick={() => setFilter(c)} className="shrink-0">
@@ -54,6 +56,7 @@ export function Subscriptions() {
             </Chip>
           ))}
         </div>
+        )}
 
         <div className="flex items-baseline justify-between pt-2" aria-live="polite">
           <span className="t-caption text-text-2">
@@ -63,7 +66,12 @@ export function Subscriptions() {
           <span className="t-number text-text">{t("{v} / mês", { v: money(monthlyTotal(list)) })}</span>
         </div>
 
-        {list.length === 0 ? (
+        {state.subs.length === 0 ? (
+          <EmptyStart
+            title={t("Sua lista começa aqui")}
+            text={t("Cada assinatura que você adicionar aparece nesta lista, com o valor e a próxima cobrança.")}
+          />
+        ) : list.length === 0 ? (
           <Card className="flex flex-col items-center gap-1 px-5 py-8 text-center">
             <DiagonalArt />
             <p className="t-strong pt-2 text-text">{filter === "Todas" ? t("Nenhuma inscrição ainda") : t("Nenhuma inscrição em {c}", { c: t(filter) })}</p>

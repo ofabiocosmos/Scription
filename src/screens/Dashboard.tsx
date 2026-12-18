@@ -4,13 +4,13 @@ import { ChartPie, Pencil } from "lucide-react";
 import { AnimatePresence } from "motion/react";
 import { useState } from "react";
 import { BudgetSheet } from "@/components/ui/BudgetSheet";
-import { DiagonalArt, GiantTotal, MarkBars } from "@/components/ui/details";
+import { GiantTotal, MarkBars } from "@/components/ui/details";
 import { LEVEL_BG, StatCard, SubscriptionRow } from "@/components/ui/blocks";
-import { Button, Card, Section } from "@/components/ui/primitives";
+import { Card, Section } from "@/components/ui/primitives";
 import { brl, budgetLevel, cap, daysUntil, getService, inTrial, trialBadge, money, monthName, monthlyTotal, myPrice, parseDate, planName, relative, shortDate, TODAY, upcoming } from "@/lib/data";
 import { plural, t } from "@/lib/i18n";
 import { useRouter, useStore } from "@/lib/store";
-import { Screen } from "./shared";
+import { EmptyStart, Screen } from "./shared";
 
 export function Dashboard() {
   const { state, dispatch } = useStore();
@@ -101,14 +101,10 @@ export function Dashboard() {
       </Section>
 
       {subs.length === 0 ? (
-        <Card className="flex flex-col items-center gap-3 px-5 py-8 text-center">
-          <DiagonalArt />
-          <p className="t-strong text-text">{t("Nenhuma inscrição ainda")}</p>
-          <p className="t-caption text-text-2">{t("Adicione sua primeira assinatura para ver o total do mês, o orçamento e as próximas cobranças.")}</p>
-          <Button className="w-full" onClick={() => go("/adicionar", "up")}>
-            {t("Adicionar inscrição")}
-          </Button>
-        </Card>
+        <EmptyStart
+          title={t("Nenhuma inscrição ainda")}
+          text={t("Adicione sua primeira assinatura para ver o total do mês, o orçamento e as próximas cobranças.")}
+        />
       ) : (
         <>
           <Section id="semana" title={t("Esta semana")}>

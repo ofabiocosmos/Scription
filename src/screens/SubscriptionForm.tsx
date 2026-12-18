@@ -16,6 +16,7 @@ import {
   OTHER_SERVICE_ID,
   PLAN_OTHER,
   reminderText,
+  maskMoney,
   parseMoney,
   SERVICES,
   type Split,
@@ -292,10 +293,14 @@ export function SubscriptionForm({
         <TextField
           label={trialOn ? t("Valor depois do teste") : t("Valor")}
           prefix="R$"
-          inputMode="decimal"
+          inputMode="numeric"
           placeholder="0,00"
           value={price}
-          onChange={(e) => setPrice(e.target.value)}
+          // Máscara de moeda: os dígitos entram pelos centavos e o valor para em R$ 9.999,99 (ver maskMoney).
+          onChange={(e) => {
+            const v = maskMoney(e.target.value);
+            if (v !== null) setPrice(v);
+          }}
           error={errors.price}
           hint={
             trialOn
@@ -432,9 +437,13 @@ export function SubscriptionForm({
                       ) : (
                         <input
                           aria-label={t("Valor de {name}", { name: i === 0 ? t("Você") : p.name || t("Pessoa {n}", { n: i + 1 }) })}
-                          inputMode="decimal"
+                          inputMode="numeric"
+                          placeholder="0,00"
                           value={p.draft}
-                          onChange={(e) => updatePerson(i, { draft: e.target.value })}
+                          onChange={(e) => {
+                            const v = maskMoney(e.target.value);
+                            if (v !== null) updatePerson(i, { draft: v });
+                          }}
                           className="field t-number h-11 w-20 rounded-sm border border-divider bg-card px-2 text-right text-[16px] text-text outline-none"
                         />
                       )}
