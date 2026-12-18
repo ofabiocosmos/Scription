@@ -29,17 +29,33 @@ const STEPS = [
   },
 ];
 
+/*
+ * Tour com o Painel vazio (o protótipo começa sem inscrições): sem o passo dos Insights, que só aparecem quando há
+ * algo para analisar, e o total explicado como o lugar onde o mês vai aparecer.
+ */
+const EMPTY_STEPS = [
+  {
+    target: "total",
+    title: "Seu mês num número",
+    body: "O total do mês aparece aqui assim que você adicionar a primeira assinatura. Tocando nele, você abre os Insights.",
+  },
+  STEPS[1],
+  STEPS[3],
+];
+
 type Box = { x: number; y: number; w: number; h: number; r: number };
 const PAD = 6;
 
 /** Tour do Painel: escurece a tela e deixa só a parte explicada à mostra, com uma dica embaixo ou em cima. */
 export function Tour({ step }: { step: number }) {
-  const { dispatch } = useStore();
+  const { state, dispatch } = useStore();
   const ref = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState<Box | null>(null);
   const [height, setHeight] = useState(874);
-  const s = STEPS[step];
-  const last = step === STEPS.length - 1;
+  // Os passos são escolhidos ao abrir o tour, para não mudarem no meio se uma inscrição entrar enquanto ele roda.
+  const [steps] = useState(() => (state.subs.length ? STEPS : EMPTY_STEPS));
+  const s = steps[Math.min(step, steps.length - 1)];
+  const last = step >= steps.length - 1;
   const close = () => dispatch({ type: "tour", step: null });
 
   useLayoutEffect(() => {
@@ -72,8 +88,9 @@ export function Tour({ step }: { step: number }) {
     const tick = () => {
       if (!el) {
         el = root.querySelector<HTMLElement>(`[data-tour="${s.target}"]`);
+        // Alvo que não apareceu em ~2s: segue para o próximo passo (ou fecha no último), em vez de travar.
         if (!el && tries++ > 120) {
-          dispatch({ type: "tour", step: null });
+          dispatch({ type: "tour", step: last ? null : step + 1 });
           return;
         }
       }
@@ -93,7 +110,7 @@ export function Tour({ step }: { step: number }) {
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [s.target, dispatch]);
+  }, [s.target, dispatch, last, step]);
 
   useEffect(() => {
     ref.current?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
@@ -128,7 +145,7 @@ export function Tour({ step }: { step: number }) {
           animate={{ opacity: 1, y: 0 }}
           transition={spring}
         >
-          <span className="t-caption text-text-2">{t("{a} de {b}", { a: step + 1, b: STEPS.length })}</span>
+          <span className="t-caption text-text-2">{t("{a} de {b}", { a: step + 1, b: steps.length })}</span>
           <h2 id="tour-title" tabIndex={-1} className="t-title-md text-text outline-none">
             {t(s.title)}
           </h2>

@@ -59,6 +59,7 @@ export const DICT: Record<string, Entry> = {
   "Pular tour": e("Skip tour", "Saltar tour"),
   "Começar": e("Get started", "Empezar"),
   "Próximo": e("Next", "Siguiente"),
+  "O total do mês aparece aqui assim que você adicionar a primeira assinatura. Tocando nele, você abre os Insights.": e("Your monthly total shows up here as soon as you add your first subscription. Tap it to open Insights.", "El total del mes aparece aquí en cuanto añadas tu primera suscripción. Al tocarlo, abres los Insights."),
   "Seu mês num número": e("Your month in one number", "Tu mes en un número"),
   "Toque no total para abrir os Insights: projeções, histórico de preços e o que dá para economizar.": e("Tap the total to open Insights: projections, price history and where you can save.", "Toca el total para abrir los Insights: proyecciones, historial de precios y dónde puedes ahorrar."),
   "Adicione o que você assina": e("Add what you subscribe to", "Añade lo que pagas"),
