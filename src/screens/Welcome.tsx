@@ -223,8 +223,8 @@ function LoginArt() {
             key={r}
             className="flex gap-5"
             style={{ paddingLeft: r % 2 ? 72 : 0, paddingRight: r % 2 ? 0 : 72 }}
-            animate={reduce ? undefined : { x: r % 2 ? [-36, 36] : [36, -36] }}
-            transition={{ duration: 16 + (r % 3) * 3, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" }}
+            animate={reduce ? undefined : { x: r % 2 ? [-44, 44] : [44, -44] }}
+            transition={{ duration: 9 + (r % 3) * 1.5, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" }}
           >
             {row.map(([k, n]) => (
               <Logo key={k} logo={k} name={n} size={124} />
