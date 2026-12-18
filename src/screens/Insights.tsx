@@ -34,7 +34,7 @@ import { useRouter, useStore } from "@/lib/store";
 import { Screen, TopBar } from "./shared";
 
 type View = "servico" | "categoria";
-type Item = { key: string; name: string; value: number; color: string; subId?: string };
+type Item = { key: string; name: string; value: number; color: string; subId?: string; category?: string };
 
 /* ---------- Anel aberto de 315°: a parte escolhida engorda para dentro, sem marcador ---------- */
 const SIZE = 240;
@@ -75,7 +75,7 @@ export function Insights() {
 
   const items: Item[] =
     view === "servico"
-      ? inMonth.map((s) => ({ key: s.id, name: s.name, value: valueOf.get(s.id)!, color: serviceColor(s.serviceId), subId: s.id }))
+      ? inMonth.map((s) => ({ key: s.id, name: s.name, value: valueOf.get(s.id)!, color: serviceColor(s.serviceId), subId: s.id, category: t(s.category) }))
       : CATEGORIES.map((c: Category, i) => ({
           key: c,
           name: t(c),
@@ -357,13 +357,18 @@ function Distribution({
         </div>
       </div>
 
-      {selected?.subId && (
-        <p className="text-center">
+      <p className="t-caption flex flex-col items-center text-center text-text-2">
+        {selected?.subId ? (
+          <>
+          {selected.category && <span>{selected.category}</span>}
           <button type="button" onClick={() => onOpen(selected.subId!)} className="t-strong h-11 cursor-pointer rounded-full px-3 text-text underline underline-offset-4">
             {t("Abrir {name}", { name: selected.name })}
           </button>
-        </p>
-      )}
+          </>
+        ) : (
+          t("Toque numa parte do anel ou num item da lista.")
+        )}
+      </p>
 
       <ul>
         {slices.map((s) => (
