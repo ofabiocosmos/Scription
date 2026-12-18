@@ -191,9 +191,7 @@ export function Welcome() {
 }
 
 /* Fundo do login: 34 serviços diferentes em fileiras na diagonal de 14°, em cinza e escurecidos para o logo e o
-   texto lerem bem. Cada fileira corre sem parar, uma em cada sentido, em loop contínuo (sem o vai e volta, que parava
-   nas pontas e parecia travar). O loop repete a fileira duas vezes, mas as cópias ficam a 576px ou mais uma da outra
-   e uma fileira mostra no máximo uns 415px na tela, então nunca aparece o mesmo serviço duas vezes ao mesmo tempo. */
+   texto lerem bem. Cada fileira corre sem parar, uma em cada sentido, em loop contínuo (as contas estão em LoginArt). */
 const LOGIN_LOGOS: [string, string][] = [
   ["tidal", "Tidal"], ["netflix", "Netflix"], ["spotify", "Spotify"], ["disney", "Disney+"], ["chatgpt", "ChatGPT"],
   ["crunchyroll", "Crunchyroll"], ["applemusic", "Apple Music"], ["max", "HBO Max"], ["claude", "Claude"], ["xbox", "Xbox"],
@@ -218,29 +216,42 @@ function LoginArt() {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
       <div className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 rotate-[14deg] flex-col gap-5">
-        {LOGIN_ROWS.map((row, r) => (
-          // Só transform anima, e o cinza fica dentro da camada que se move: o navegador pinta a fileira uma vez e
-          // só a desloca. O filtro na caixa de fora era repintado a cada quadro, e isso fazia travar.
-          <div key={r} style={{ marginLeft: r % 2 ? -72 : 72 }}>
-            {/* Animação em CSS (login-marquee, no globals.css): o navegador roda no compositor, então não engasga
-                quando a página está ocupada. ~30 a 40px por segundo, dá para ver passando sem disputar com o título. */}
-            <div
-              className="login-marquee flex w-max"
-              style={{ animationDuration: `${(row.length * 144) / (30 + (r % 3) * 5)}s`, animationDirection: r % 2 ? "reverse" : "normal" }}
-            >
-              <div className="flex grayscale">
-                {[0, 1].flatMap((copy) =>
-                  row.map(([k, n]) => (
-                    // espaço à direita de cada um (não gap), para as duas metades terem a mesma largura e o loop não pular
-                    <span key={`${k}-${copy}`} className="shrink-0 pr-5">
-                      <Logo logo={k} name={n} size={124} />
-                    </span>
-                  )),
-                )}
+        {LOGIN_ROWS.map((row, r) => {
+          // A fileira vai e vem por um "período" (a largura de uma volta dela: 5 logos × 144px = 720, ou 576 na do meio).
+          // Ela tem 3 cópias seguidas e fica centrada; o loop anda de +meio período a −meio período. Assim, em qualquer
+          // instante a fileira cobre pelo menos um período para cada lado do centro (576px ou mais), mais que a metade
+          // da diagonal do celular (~480px): nunca sobra um pedaço vazio. E como cada cópia está a um período inteiro
+          // da outra, mais longe que o trecho que uma fileira mostra na tela (~415px), nenhum serviço aparece duas vezes.
+          const period = row.length * 144;
+          const duration = period / (30 + (r % 3) * 5); // 30 a 40px por segundo
+          return (
+            <div key={r} className="flex justify-center">
+              {/* Animação em CSS (login-marquee, no globals.css): roda no compositor, então não engasga quando a página
+                  está ocupada. Só transform anima, e o cinza fica dentro da camada que se move: o navegador pinta a
+                  fileira uma vez e só a desloca. Cada fileira começa num ponto diferente do loop (atraso negativo),
+                  para as colunas de ícones não ficarem alinhadas. */}
+              <div
+                className="login-marquee flex w-max shrink-0"
+                style={{
+                  animationDuration: `${duration}s`,
+                  animationDelay: `${-((r * 0.37) % 1) * duration}s`,
+                  animationDirection: r % 2 ? "reverse" : "normal",
+                }}
+              >
+                <div className="flex grayscale">
+                  {[0, 1, 2].flatMap((copy) =>
+                    row.map(([k, n]) => (
+                      // espaço à direita de cada um (não gap), para as cópias terem a mesma largura e o loop não pular
+                      <span key={`${k}-${copy}`} className="shrink-0 pr-5">
+                        <Logo logo={k} name={n} size={124} />
+                      </span>
+                    )),
+                  )}
+                </div>
               </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
       <div className="absolute inset-0 bg-[#161616]/[0.86]" />
       <div className="absolute inset-x-0 bottom-0 h-[250px]" style={{ background: "linear-gradient(to bottom, transparent, #161616 35%)" }} />
