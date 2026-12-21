@@ -24,7 +24,6 @@ export function News() {
   return (
     <Screen label={t("Novidades")} tab>
       <Title>{t("Novidades")}</Title>
-      <p className="t-body -mt-1 text-text-2">{t("Notícias dos serviços que você assina.")}</p>
 
       {!state.alerts.news ? (
         <Empty
@@ -35,7 +34,6 @@ export function News() {
       ) : feed.length === 0 ? (
         <Empty
           title={t("Nada por aqui ainda")}
-          body={t("Adicione suas assinaturas para ver as notícias de cada serviço.")}
           action={<Button onClick={() => go("/adicionar", "up")}>{t("Adicionar inscrição")}</Button>}
         />
       ) : (
@@ -91,12 +89,12 @@ export function News() {
   );
 }
 
-function Empty({ title, body, action }: { title: string; body: string; action: React.ReactNode }) {
+function Empty({ title, body, action }: { title: string; body?: string; action: React.ReactNode }) {
   return (
     <Card className="flex flex-col items-center gap-3 px-5 py-8 text-center">
       <DiagonalArt />
       <p className="t-strong text-text">{title}</p>
-      <p className="t-caption text-text-2">{body}</p>
+      {body && <p className="t-caption text-text-2">{body}</p>}
       <div className="flex w-full flex-col">{action}</div>
     </Card>
   );

@@ -153,7 +153,6 @@ export function Detail({ id }: { id: string }) {
               <h2 id="planos" className="t-title-md text-text">
                 {getLang() === "pt" ? `Planos ${sub.name === "Netflix" || sub.name === "Smart Fit" ? "da" : "do"} ${sub.name}` : t("Planos de {name}", { name: sub.name })}
               </h2>
-              <p className="t-caption text-text-2">{t("Compare com o seu plano para economizar ou fazer upgrade.")}</p>
             </div>
             <ul className="flex flex-col gap-2">
               {plans.map((p) => (

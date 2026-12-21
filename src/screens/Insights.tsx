@@ -92,7 +92,7 @@ export function Insights() {
         <Card className="flex flex-col items-center gap-3 px-5 py-8 text-center">
           <DiagonalArt />
           <p className="t-strong text-text">{t("Nada para analisar ainda")}</p>
-          <p className="t-caption text-text-2">{t("Os Insights aparecem quando houver inscrições pagas. Testes grátis entram depois do fim.")}</p>
+          <p className="t-caption text-text-2">{t("Testes grátis entram depois do fim.")}</p>
         </Card>
       ) : (
         <>
@@ -272,7 +272,6 @@ function MonthByMonth({ history, index, onSelect }: { history: MonthTotal[]; ind
             );
           })}
         </div>
-        <p className="t-caption text-text-2">{t("Toque num mês para ver a distribuição dele.")}</p>
       </Card>
     </Section>
   );
@@ -366,7 +365,7 @@ function Distribution({
           </button>
           </>
         ) : (
-          t("Toque numa parte do anel ou num item da lista.")
+          null
         )}
       </p>
 

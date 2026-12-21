@@ -140,7 +140,6 @@ export function Profile() {
             <Card className="flex flex-col items-center gap-2 px-5 py-6 text-center">
               <Avatar size={72} />
               <p className="t-title-md pt-1 text-text">{t("Você está sem conta")}</p>
-              <p className="t-caption text-text-2">{t("Entre para salvar suas inscrições e ver em qualquer aparelho.")}</p>
               <div className="flex w-full flex-col gap-2 pt-2">
                 <Button onClick={() => dispatch({ type: "profile", profile: { name: "Lia Souza", email: "lia.souza@icloud.com", provider: "apple" } })}>
                   {t("Continuar com Apple")}

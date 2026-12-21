@@ -18,11 +18,11 @@ import { ONBOARDED_KEY, useRouter, useStore, type Profile } from "@/lib/store";
 type Tone = "dark" | "light";
 type ArtKind = "total" | "add" | "notice" | "insights";
 /* Cada passo mostra uma função real do app funcionando, com pouco texto. Todos escuros. */
-const STEPS: { title: string; body: string; tone: Tone; art: ArtKind }[] = [
-  { tone: "dark", art: "total", title: "Quanto você gasta, de uma vez", body: "Some todas as assinaturas e veja o total do mês." },
-  { tone: "dark", art: "add", title: "Adicione em segundos", body: "Escolha o serviço, o plano e o dia da cobrança." },
-  { tone: "dark", art: "notice", title: "Aviso antes de cobrar", body: "Você escolhe quantos dias antes quer ser lembrado." },
-  { tone: "dark", art: "insights", title: "Veja para onde vai o dinheiro", body: "Mês a mês, por categoria e quanto dá no ano." },
+const STEPS: { title: string; tone: Tone; art: ArtKind }[] = [
+  { tone: "dark", art: "total", title: "Quanto você gasta, de uma vez" },
+  { tone: "dark", art: "add", title: "Adicione em segundos" },
+  { tone: "dark", art: "notice", title: "Aviso antes de cobrar" },
+  { tone: "dark", art: "insights", title: "Veja para onde vai o dinheiro" },
 ];
 
 /* Cores fixas do onboarding: cada passo tem o seu fundo, independente do tema do app. */
@@ -125,15 +125,13 @@ export function Welcome() {
           {typeof step === "number" && (
             <>
               <StepBar step={step} tone={tone} onSkip={step < STEPS.length - 1 ? () => to("entrar") : undefined} />
-              <div className="min-h-[360px] flex-1 pt-6" aria-hidden="true">
+              {/* A arte fica no meio do espaço livre: sem a frase de apoio, o título encosta no botão e o vão some. */}
+              <div className="flex min-h-[360px] flex-1 flex-col justify-center pt-6" aria-hidden="true">
                 <Art kind={STEPS[step].art} />
               </div>
               <h1 tabIndex={-1} className="pt-6 text-[34px] font-display font-bold leading-[38px] tracking-[-0.035em] outline-none [text-wrap:balance]">
                 {t(STEPS[step].title)}
               </h1>
-              <p className="pt-3 text-[17px] leading-6" style={{ color: c.muted }}>
-                {t(STEPS[step].body)}
-              </p>
               <div className="min-h-8" aria-hidden="true" />
               <Cta tone={tone} onClick={() => to(step < STEPS.length - 1 ? ((step + 1) as Step) : "entrar")}>
                 {step < STEPS.length - 1 ? t("Continuar") : t("Começar")}
@@ -155,9 +153,6 @@ export function Welcome() {
                 <h1 tabIndex={-1} className="pt-5 text-[22px] font-display font-semibold leading-7 outline-none">
                   {t("Entre para começar")}
                 </h1>
-                <p className="max-w-[300px] pt-2 text-[15px] leading-[21px]" style={{ color: c.muted }}>
-                  {t("Seus dados ficam na sua conta e aparecem em qualquer aparelho.")}
-                </p>
               </div>
               <Spacer />
               <div className="relative flex flex-col gap-2">

@@ -10,22 +10,22 @@ const STEPS = [
   {
     target: "total",
     title: "Seu mês num número",
-    body: "Toque no total para abrir os Insights: projeções, histórico de preços e o que dá para economizar.",
+    body: "Toque no total para abrir os Insights.",
   },
   {
     target: "add",
     title: "Adicione o que você assina",
-    body: "Escolha o app na lista. Se não achar, envie prints da tela do celular e o Scription encontra os apps.",
+    body: "Escolha o app na lista ou envie prints.",
   },
   {
     target: "insights",
     title: "Entenda seus gastos",
-    body: "Toque no total ou em Insights para ver projeções, distribuição, histórico de preços e onde dá para economizar.",
+    body: "Projeções, distribuição e onde dá para economizar.",
   },
   {
     target: "nav-inscricoes",
     title: "Tudo das suas inscrições",
-    body: "Em Inscrições, deslize uma linha para excluir. Toque numa inscrição para editar, mudar o lembrete ou dividir o pagamento.",
+    body: "Deslize uma linha para excluir. Toque para editar.",
   },
 ];
 
@@ -37,7 +37,7 @@ const EMPTY_STEPS = [
   {
     target: "total",
     title: "Seu mês num número",
-    body: "O total do mês aparece aqui assim que você adicionar a primeira assinatura. Tocando nele, você abre os Insights.",
+    body: "O total do mês aparece aqui.",
   },
   STEPS[1],
   STEPS[3],

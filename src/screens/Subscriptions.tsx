@@ -69,7 +69,6 @@ export function Subscriptions() {
         {state.subs.length === 0 ? (
           <EmptyStart
             title={t("Sua lista começa aqui")}
-            text={t("Cada assinatura que você adicionar aparece nesta lista, com o valor e a próxima cobrança.")}
           />
         ) : list.length === 0 ? (
           <Card className="flex flex-col items-center gap-1 px-5 py-8 text-center">

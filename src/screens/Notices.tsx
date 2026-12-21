@@ -45,7 +45,6 @@ export function Notices() {
         <Card className="mt-2 flex flex-col items-center gap-3 px-5 py-8 text-center">
           <DiagonalArt />
           <p className="t-strong text-text">{t("Nenhum aviso agora")}</p>
-          <p className="t-caption text-text-2">{t("Avisamos quando um preço ou plano mudar, ou quando uma cobrança estiver chegando.")}</p>
         </Card>
       ) : (
         [

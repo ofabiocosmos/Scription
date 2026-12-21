@@ -81,7 +81,6 @@ export function NewsDetail({ id }: { id: string }) {
           <span className="sr-only">{t("(abre em outra aba)")}</span>
         </a>
       </Card>
-      <p className="t-caption px-1 text-text-2">{t("A fonte abre no navegador, fora do app.")}</p>
     </Screen>
   );
 }

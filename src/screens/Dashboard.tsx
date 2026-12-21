@@ -103,7 +103,6 @@ export function Dashboard() {
       {subs.length === 0 ? (
         <EmptyStart
           title={t("Nenhuma inscrição ainda")}
-          text={t("Adicione sua primeira assinatura para ver o total do mês, o orçamento e as próximas cobranças.")}
         />
       ) : (
         <>

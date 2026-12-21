@@ -57,13 +57,13 @@ export function TopBar({ left, title, right }: { left: React.ReactNode; title: s
 
 /** Começo sem inscrições (Painel e Inscrições): a arte da marca, um texto e os dois caminhos para adicionar.
     Os prints são o atalho: com um toque o app encontra várias assinaturas de uma vez. */
-export function EmptyStart({ title, text }: { title: string; text: string }) {
+export function EmptyStart({ title, text }: { title: string; text?: string }) {
   const { go } = useRouter();
   return (
     <Card className="flex flex-col items-center gap-3 px-5 pb-4 pt-8 text-center">
       <DiagonalArt />
       <p className="t-strong text-text">{title}</p>
-      <p className="t-caption text-text-2">{text}</p>
+      {text && <p className="t-caption text-text-2">{text}</p>}
       <Button className="w-full" onClick={() => go("/adicionar", "up")}>
         {t("Adicionar inscrição")}
       </Button>

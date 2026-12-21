@@ -113,7 +113,7 @@ export function Prints() {
       {phase === "encontrados" && (
         <>
           <p className="t-body text-text-2">
-            {plural(shots.length, "Lemos 1 print e encontramos estes apps de assinatura. Confira e marque os que quer adicionar.", "Lemos {n} prints e encontramos estes apps de assinatura. Confira e marque os que quer adicionar.")}
+            {plural(shots.length, "Encontramos estes apps em 1 print.", "Encontramos estes apps em {n} prints.")}
           </p>
           <Card className="px-4 py-2" aria-label={t("Apps encontrados")}>
             <ul>
@@ -185,7 +185,7 @@ function Reading({ apps, onDone, onCancel }: { apps: Service[]; onDone: () => vo
 
   return (
     <>
-      <p className="t-body text-text-2">{t("A IA está lendo os prints para encontrar suas assinaturas. Leva poucos segundos.")}</p>
+      <p className="t-body text-text-2">{t("Leva poucos segundos.")}</p>
       <Card as="div" className="relative h-[300px] overflow-hidden">
         <div className="absolute left-1/2 top-5 h-[260px] w-[140px] -translate-x-1/2 overflow-hidden rounded-lg border border-divider bg-subtle">
           <PrintMock />

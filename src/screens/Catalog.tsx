@@ -102,7 +102,6 @@ export function Catalog() {
           className="pointer-events-auto shadow-card"
           icon={Plus}
           title={t("Não encontrou?")}
-          body={t("Envie prints da tela ou digite o nome.")}
           onClick={() => setSheet(true)}
           aria-haspopup="dialog"
         />
@@ -110,13 +109,12 @@ export function Catalog() {
 
       <AnimatePresence>
         {sheet && (
-          <Sheet title={t("Não encontrou?")} description={t("Escolha como adicionar o serviço.")} onClose={() => setSheet(false)}>
+          <Sheet title={t("Não encontrou?")} onClose={() => setSheet(false)}>
             <div className="flex flex-col gap-3">
-              <OptionCard icon={Pencil} title={t("Digitar o nome")} body={t("Preencha nome, valor e data da cobrança.")} onClick={other} />
+              <OptionCard icon={Pencil} title={t("Digitar o nome")} onClick={other} />
               <OptionCard
                 icon={ImageUp}
                 title={t("Enviar prints")}
-                body={t("Mande prints da fatura ou da loja de apps. A IA encontra as assinaturas.")}
                 onClick={() => go("/adicionar/prints")}
               />
             </div>
@@ -136,7 +134,7 @@ function OptionCard({
 }: {
   icon: LucideIcon;
   title: string;
-  body: string;
+  body?: string;
 } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button
@@ -149,7 +147,7 @@ function OptionCard({
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="t-strong text-text">{title}</span>
-        <span className="t-caption text-text-2">{body}</span>
+        {body && <span className="t-caption text-text-2">{body}</span>}
       </span>
       <ChevronRight size={20} strokeWidth={1.75} aria-hidden="true" className="shrink-0 text-text-2" />
     </button>

@@ -54,7 +54,7 @@ export function BudgetSheet({
   }
 
   return (
-    <Sheet title={t("Orçamento mensal")} description={t("Quanto você quer gastar por mês com assinaturas.")} onClose={onClose}>
+    <Sheet title={t("Orçamento mensal")} onClose={onClose}>
       <form
         noValidate
         className="flex flex-col gap-4"
@@ -121,7 +121,7 @@ export function BudgetSheet({
           </p>
         ) : (
           <p id={`${inputId}-hint`} className="t-caption -mt-2 text-center text-text-2">
-            {typing ? t("Digite o valor e toque fora para voltar.") : t("Arraste o valor ou use − e +. Toque nele para digitar.")}
+            {typing ? null : t("Toque no valor para digitar.")}
           </p>
         )}
 

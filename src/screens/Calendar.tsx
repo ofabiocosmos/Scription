@@ -117,7 +117,7 @@ export function Calendar() {
       {daySubs.length === 0 ? (
         state.subs.length === 0 ? (
           <Card className="px-4 py-4">
-            <p className="t-body text-text-2">{t("Nada para pagar neste dia. As cobranças das suas assinaturas aparecem marcadas no calendário.")}</p>
+            <p className="t-body text-text-2">{t("Nada para pagar neste dia.")}</p>
           </Card>
         ) : (
           <p className="t-caption text-text-2">{t("Nenhuma cobrança neste dia.")}</p>

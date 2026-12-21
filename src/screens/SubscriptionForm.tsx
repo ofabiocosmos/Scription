@@ -188,7 +188,7 @@ export function SubscriptionForm({
         }}
       >
         {editing ? (
-          <SelectField label={t("Serviço")} value={serviceId} onChange={(e) => pickService(e.target.value)} hint={t("Toque para trocar de serviço.")}>
+          <SelectField label={t("Serviço")} value={serviceId} onChange={(e) => pickService(e.target.value)}>
             {SERVICES.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name}
@@ -225,7 +225,6 @@ export function SubscriptionForm({
               label={t("Plano")}
               value={planId ?? ""}
               onChange={(e) => pickPlan(e.target.value)}
-              hint={planId === PLAN_OTHER ? undefined : t("O valor do plano entra no campo abaixo.")}
             >
               {svc.plans.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -240,7 +239,6 @@ export function SubscriptionForm({
                 value={planLabel}
                 onChange={(e) => setPlanLabel(e.target.value)}
                 error={errors.planLabel}
-                hint={t("Aparece no lugar do nome do plano.")}
                 placeholder={t("Ex.: Família 4 telas")}
                 autoComplete="off"
                 autoFocus
@@ -253,7 +251,6 @@ export function SubscriptionForm({
             value={name}
             onChange={(e) => setName(e.target.value)}
             error={errors.name}
-            hint={t("Como vai aparecer na sua lista.")}
             autoComplete="off"
           />
         )}
@@ -273,7 +270,6 @@ export function SubscriptionForm({
               value={trialStart}
               onChange={(e) => setTrialStart(e.target.value)}
               error={errors.trialStart}
-              hint={t("Quando você começou a usar.")}
             />
             <TextField
               label={t("Fim do teste")}
@@ -281,11 +277,7 @@ export function SubscriptionForm({
               value={trialEnd}
               onChange={(e) => setTrialEnd(e.target.value)}
               error={errors.trialEnd}
-              hint={
-                trialDays > 0
-                  ? plural(trialDays, "1 dia de teste. A primeira cobrança é nesse dia.", "{n} dias de teste. A primeira cobrança é nesse dia.")
-                  : t("A primeira cobrança é nesse dia.")
-              }
+              hint={trialDays > 0 ? plural(trialDays, "1 dia de teste.", "{n} dias de teste.") : undefined}
             />
           </>
         )}
@@ -302,13 +294,6 @@ export function SubscriptionForm({
             if (v !== null) setPrice(v);
           }}
           error={errors.price}
-          hint={
-            trialOn
-              ? t("Não entra no total do mês até o teste acabar.")
-              : svc
-                ? t("Quanto você paga por ciclo. Edite se for diferente.")
-                : t("Quanto você paga por ciclo.")
-          }
         />
 
         <Segmented
@@ -328,7 +313,6 @@ export function SubscriptionForm({
             value={nextDate}
             onChange={(e) => setNextDate(e.target.value)}
             error={errors.date}
-            hint={t("Usada no Calendário e nos lembretes.")}
           />
         )}
 
@@ -336,7 +320,6 @@ export function SubscriptionForm({
           label={t("Categoria")}
           value={category}
           onChange={(e) => setCategory(e.target.value as Category)}
-          hint={t("Ajuda a filtrar suas inscrições.")}
         >
           {CATEGORIES.map((c) => (
             <option key={c} value={c}>
@@ -472,10 +455,7 @@ export function SubscriptionForm({
                 </p>
               )}
               <div className="mt-2 flex items-center justify-between rounded-md bg-subtle px-3.5 py-3">
-                <span className="flex flex-col">
-                  <span className="t-caption text-text-2">{cycle === "anual" ? t("Sua parte por ano") : t("Sua parte por mês")}</span>
-                  <span className="t-caption text-text-2">{t("Entra no seu total do Painel")}</span>
-                </span>
+                <span className="t-caption text-text-2">{cycle === "anual" ? t("Sua parte por ano") : t("Sua parte por mês")}</span>
                 <span className="t-number-lg text-text">{brl(shares[0] ?? 0)}</span>
               </div>
             </div>
