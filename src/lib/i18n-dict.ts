@@ -395,6 +395,7 @@ export const DICT: Record<string, Entry> = {
   "Informe o valor da cobrança, por exemplo 44,90.": e("Enter the charge amount, for example 44.90.", "Ingresa el valor del cobro, por ejemplo 44,90."),
   "Informe o nome do serviço.": e("Enter the service name.", "Ingresa el nombre del servicio."),
   "Informe o nome do plano.": e("Enter the plan name.", "Ingresa el nombre del plan."),
+  "Escolha a data": e("Choose a date", "Elige la fecha"),
   "Escolha a data da próxima cobrança.": e("Choose the next billing date.", "Elige la fecha del próximo cobro."),
   "Escolha quando o teste começou.": e("Choose when the trial started.", "Elige cuándo empezó la prueba."),
   "O fim do teste precisa ser depois do início.": e("The trial end must be after the start.", "El fin de la prueba debe ser después del inicio."),

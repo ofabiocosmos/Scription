@@ -4,7 +4,7 @@ import { Bell, ChevronLeft, Gift, Minus, Plus, Users } from "lucide-react";
 import { useState } from "react";
 import { SettingsRow } from "@/components/ui/blocks";
 import { Logo } from "@/components/ui/Logo";
-import { Button, Checkbox, Divider, IconButton, Segmented, SelectedDot, SelectField, TextField, Toggle } from "@/components/ui/primitives";
+import { Button, Checkbox, Divider, IconButton, Segmented, SelectedDot, SelectField, DateField, TextField, Toggle } from "@/components/ui/primitives";
 import {
   brl,
   CATEGORIES,
@@ -269,18 +269,16 @@ export function SubscriptionForm({
 
         {trialOn && (
           <>
-            <TextField
+            <DateField
               label={t("Início do teste")}
-              type="date"
               value={trialStart}
-              onChange={(e) => setTrialStart(e.target.value)}
+              onChange={setTrialStart}
               error={errors.trialStart}
             />
-            <TextField
+            <DateField
               label={t("Fim do teste")}
-              type="date"
               value={trialEnd}
-              onChange={(e) => setTrialEnd(e.target.value)}
+              onChange={setTrialEnd}
               error={errors.trialEnd}
               hint={trialDays > 0 ? plural(trialDays, "1 dia de teste.", "{n} dias de teste.") : undefined}
             />
@@ -312,11 +310,10 @@ export function SubscriptionForm({
         />
 
         {!trialOn && (
-          <TextField
+          <DateField
             label={t("Próxima cobrança")}
-            type="date"
             value={nextDate}
-            onChange={(e) => setNextDate(e.target.value)}
+            onChange={setNextDate}
             error={errors.date}
           />
         )}

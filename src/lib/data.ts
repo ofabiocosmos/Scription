@@ -206,6 +206,8 @@ export function toISO(d: Date) {
 export const inDays = (n: number) => toISO(new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() + n));
 export const shortDate = (d: Date) =>
   getLang() === "en" ? `${monthShort(d.getMonth())} ${String(d.getDate()).padStart(2, "0")}` : `${String(d.getDate()).padStart(2, "0")} ${monthShort(d.getMonth())}`;
+/** Com o ano, para campos de data: "25 dez 2026", "Dec 25, 2026". */
+export const fullDate = (d: Date) => `${shortDate(d)}${getLang() === "en" ? "," : ""} ${d.getFullYear()}`;
 /** Dia e mês por extenso: "18 de dezembro", "December 18". */
 export const longDate = (d: Date) => t("{d} de {m}", { d: d.getDate(), m: monthName(d.getMonth()) });
 

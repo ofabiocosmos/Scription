@@ -1,8 +1,10 @@
 "use client";
 
 import type { LucideIcon } from "lucide-react";
-import { Check, ChevronDown } from "lucide-react";
-import { useId } from "react";
+import { Calendar, Check, ChevronDown } from "lucide-react";
+import { useId, useState } from "react";
+import { fullDate, parseDate } from "@/lib/data";
+import { t } from "@/lib/i18n";
 
 const press = "transition-transform duration-150 ease-out active:scale-[0.97] motion-reduce:active:scale-100";
 
@@ -207,6 +209,69 @@ export function TextField({
           className="t-body min-w-0 flex-1 bg-transparent text-[16px] text-text outline-none placeholder:text-text-2"
           {...rest}
         />
+      </div>
+      {error ? (
+        <p id={`${id}-err`} role="alert" className="t-caption -mt-1 text-danger">
+          {error}
+        </p>
+      ) : hint ? (
+        <p id={`${id}-hint`} className="t-caption -mt-1 text-text-2">
+          {hint}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/** Data no idioma do app. O campo nativo (que segue o idioma do navegador) fica invisível por cima: o toque abre o
+ * calendário do aparelho. Quem digita vê o campo nativo, porque a ordem de dia e mês ao digitar é a do navegador. */
+export function DateField({
+  label,
+  hint,
+  error,
+  value,
+  onChange,
+}: {
+  label: string;
+  hint?: string;
+  error?: string;
+  value: string;
+  onChange: (iso: string) => void;
+}) {
+  const id = useId();
+  const [typing, setTyping] = useState(false);
+  const desc = error ? `${id}-err` : hint ? `${id}-hint` : undefined;
+  return (
+    <div className="flex flex-col gap-2">
+      <label htmlFor={id} className="t-strong text-text">
+        {label}
+      </label>
+      <div className={`${fieldBox} relative`} style={error ? { borderColor: "var(--danger)" } : undefined}>
+        <span aria-hidden="true" className={`t-body flex-1 text-[16px] ${typing ? "invisible" : value ? "text-text" : "text-text-2"}`}>
+          {value ? fullDate(parseDate(value)) : t("Escolha a data")}
+        </span>
+        <input
+          id={id}
+          type="date"
+          value={value}
+          aria-describedby={desc}
+          aria-invalid={error ? true : undefined}
+          onChange={(e) => onChange(e.target.value)}
+          onClick={(e) => {
+            setTyping(false);
+            try {
+              e.currentTarget.showPicker();
+            } catch {
+              // Sem showPicker, o navegador abre o calendário do jeito dele.
+            }
+          }}
+          onKeyDown={(e) => {
+            if (/^(\d|Arrow(Up|Down|Left|Right)|Backspace|Delete)$/.test(e.key)) setTyping(true);
+          }}
+          onBlur={() => setTyping(false)}
+          className={`t-body absolute inset-0 size-full cursor-pointer appearance-none bg-transparent pl-4 pr-12 text-[16px] text-text outline-none [&::-webkit-calendar-picker-indicator]:hidden ${typing ? "" : "opacity-0"}`}
+        />
+        <Calendar size={20} strokeWidth={1.75} aria-hidden="true" className="pointer-events-none shrink-0 text-text-2" />
       </div>
       {error ? (
         <p id={`${id}-err`} role="alert" className="t-caption -mt-1 text-danger">
