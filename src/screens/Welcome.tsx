@@ -41,6 +41,8 @@ const PICKS = [
   "deezer", "notion", "ifood", "duolingo",
   "youtubemusic", "dropbox", "paramountplus", "psplus",
 ];
+/** Nomes curtos, só para caber numa linha embaixo do logo. */
+const SHORT_NAME: Record<string, string> = { xbox: "Xbox", duolingo: "Duolingo", ifood: "iFood", psplus: "PlayStation" };
 const REMINDER_DAYS = [0, 1, 3, 7];
 
 export function Welcome() {
@@ -172,7 +174,7 @@ export function Welcome() {
               <p className="px-2 pt-3 text-[16px] leading-6" style={{ color: c.muted }}>
                 {t("Você pode adicionar outros depois.")}
               </p>
-              <ul className="grid grid-cols-[repeat(4,64px)] justify-between gap-y-6 px-2 pb-6 pt-8">
+              <ul className="grid grid-cols-[repeat(4,64px)] justify-between gap-y-3.5 px-2 pb-6 pt-8">
                 {PICKS.map((id) => {
                   const svc = getService(id)!;
                   const on = picks.includes(id);
@@ -181,21 +183,23 @@ export function Welcome() {
                       <button
                         type="button"
                         aria-pressed={on}
-                        aria-label={svc.name}
                         onClick={() => setPicks((p) => (on ? p.filter((x) => x !== id) : [...p, id]))}
-                        className="relative cursor-pointer rounded-[16px] transition-transform duration-150 active:scale-95 motion-reduce:active:scale-100"
+                        className="flex w-16 cursor-pointer flex-col items-center gap-2 rounded-[16px] transition-transform duration-150 active:scale-95 motion-reduce:active:scale-100"
                       >
-                        <Logo logo={svc.logo} name={svc.name} size={64} />
-                        <span
-                          aria-hidden="true"
-                          className={`absolute -inset-[5px] rounded-[20px] border-[2.5px] border-[#fafafa] transition-opacity duration-150 ${on ? "opacity-100" : "opacity-0"}`}
-                        />
-                        <span
-                          aria-hidden="true"
-                          className={`absolute -right-2.5 -top-2.5 flex size-[26px] items-center justify-center rounded-full bg-[#fafafa] text-[#161616] transition duration-150 ${on ? "scale-100 opacity-100" : "scale-75 opacity-0"}`}
-                        >
-                          <Check size={14} strokeWidth={3.5} />
+                        <span className="relative flex">
+                          <Logo logo={svc.logo} name={svc.name} size={64} />
+                          <span
+                            aria-hidden="true"
+                            className={`absolute -inset-[5px] rounded-[20px] border-[2.5px] border-[#fafafa] transition-opacity duration-150 ${on ? "opacity-100" : "opacity-0"}`}
+                          />
+                          <span
+                            aria-hidden="true"
+                            className={`absolute -right-2.5 -top-2.5 flex size-[26px] items-center justify-center rounded-full bg-[#fafafa] text-[#161616] transition duration-150 ${on ? "scale-100 opacity-100" : "scale-75 opacity-0"}`}
+                          >
+                            <Check size={14} strokeWidth={3.5} />
+                          </span>
                         </span>
+                        <span className="-mx-3 w-[88px] text-center text-[12px] font-medium leading-4">{SHORT_NAME[id] ?? svc.name}</span>
                       </button>
                     </li>
                   );

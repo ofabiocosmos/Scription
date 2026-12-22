@@ -42,8 +42,19 @@ export function SubscriptionRow({
   );
 }
 
-export const LEVEL_BG = { ok: "bg-status-ok", warn: "bg-status-warn", over: "bg-status-over" } as const;
-const LEVEL_COLOR = LEVEL_BG;
+const LEVEL_COLOR = { ok: "bg-status-ok", warn: "bg-status-warn", over: "bg-status-over" } as const;
+const LEVEL_STROKE = { ok: "stroke-status-ok", warn: "stroke-status-warn", over: "stroke-status-over" } as const;
+
+/** Quanto do orçamento já foi usado, num anel de 18px. Decorativo: o texto ao lado diz o mesmo. */
+export function BudgetRing({ used, budget }: { used: number; budget: number }) {
+  const pct = Math.min(used / budget, 1);
+  return (
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" strokeWidth="3" aria-hidden="true" className="shrink-0 -rotate-90">
+      <circle cx="9" cy="9" r="7" className="stroke-[#5a5a5a]" />
+      {pct > 0 && <circle cx="9" cy="9" r="7" pathLength={1} strokeDasharray={`${pct} 1`} className={LEVEL_STROKE[budgetLevel(used, budget)]} />}
+    </svg>
+  );
+}
 
 export function BudgetBar({ used, budget }: { used: number; budget: number }) {
   const level = budgetLevel(used, budget);

@@ -60,6 +60,11 @@
   color-scheme: dark;
 }
 
+/* Topo escuro do Painel. Fica escuro nos dois temas: o topo e o header levam data-theme="dark" e pegam os tokens
+   claros sobre escuro; só o fundo vem da raiz do app, para continuar o grafite da marca no tema claro. */
+[data-app-root] { --top: #161616; }
+[data-app-root][data-theme="dark"] { --top: #1c1c1c; }
+
 @theme inline {
   --color-app: var(--app);
   --color-card: var(--card);

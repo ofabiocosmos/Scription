@@ -1,6 +1,6 @@
 import { LOGOS } from "@/lib/logos";
 
-export type LogoSize = 32 | 40 | 56 | 64 | 84 | 124;
+export type LogoSize = 22 | 32 | 40 | 56 | 64 | 84 | 124;
 
 /** Tile com o glyph do serviço. Decorativo: o nome sempre aparece ao lado. Sem glyph → iniciais. */
 export function Logo({ logo, name, size = 40 }: { logo: string | null; name: string; size?: LogoSize }) {
@@ -10,7 +10,7 @@ export function Logo({ logo, name, size = 40 }: { logo: string | null; name: str
   const fit = glyph?.fit ?? (logo === "smartfit" ? 0.6 : 0.56);
   const w = Math.round(size * fit);
   const h = Math.round((w * vh) / vw);
-  const radius = size >= 124 ? "rounded-[30px]" : size >= 56 ? "rounded-md" : "rounded-sm";
+  const radius = size >= 124 ? "rounded-[30px]" : size >= 56 ? "rounded-md" : size === 22 ? "rounded-[6px]" : "rounded-sm";
   const initials = name
     .replace(/\+/g, " +")
     .split(/\s+/)
@@ -47,7 +47,7 @@ export function Logo({ logo, name, size = 40 }: { logo: string | null; name: str
           </svg>
         )
       ) : (
-        <span className={`font-semibold text-[#111111] ${size >= 56 ? "text-[22px] font-display" : size === 40 ? "text-[14px]" : "text-[12px]"}`}>
+        <span className={`font-semibold text-[#111111] ${size >= 56 ? "text-[22px] font-display" : size === 40 ? "text-[14px]" : size === 22 ? "text-[9px]" : "text-[12px]"}`}>
           {initials}
         </span>
       )}

@@ -149,7 +149,7 @@ function Shell() {
       </AnimatePresence>
       {tab && (
         <div className="pointer-events-none absolute inset-x-0 top-0 z-20">
-          <AppHeader />
+          <AppHeader dark={tab === "/painel"} />
         </div>
       )}
       {tab && (
