@@ -329,6 +329,7 @@ export const DICT: Record<string, Entry> = {
   "Prints escolhidos": e("Selected screenshots", "Capturas elegidas"),
   "Depois": e("After", "Después"),
   "Dia do mês": e("Day of the month", "Día del mes"),
+  "Até este dia": e("Up to this day", "Hasta este día"),
   "Até {n}": e("Up to {n}", "Hasta {n}"),
   "Print {n}": e("Screenshot {n}", "Captura {n}"),
   "Remover print {n}": e("Remove screenshot {n}", "Quitar captura {n}"),

@@ -78,8 +78,8 @@ export function Dashboard() {
           Tocar no total abre os Insights; tocar na etiqueta do orçamento abre o ajuste. */}
       <div data-theme="dark" className={`-mx-4 -mt-[120px] rounded-b-[32px] bg-(--top) px-5 pb-5 pt-[118px] text-text ${started ? "" : "mb-3"}`}>
         <div data-tour="total" className="rounded-lg">
-          <div className="flex min-h-[54px] flex-wrap items-center justify-between gap-x-3">
-            <p aria-hidden="true" className="font-display text-[34px] font-bold leading-[42px] tracking-[-0.03em]">
+          <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3">
+            <p aria-hidden="true" className="font-display text-[24px] font-light leading-[30px] tracking-[-0.02em]">
               {month}
             </p>
             {started && (

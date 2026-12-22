@@ -8,13 +8,14 @@ import { t } from "@/lib/i18n";
 /** Distância mínima, em dias, para dois logos de 22px não se sobreporem na largura do celular. */
 const MIN_GAP = 2;
 
-/** Perto de um dia de cobrança (em dias), o marcador encaixa nele. */
+/** Perto de um dia de cobrança ou de hoje (em dias), o marcador encaixa nele. */
 const MAGNET = 0.8;
 
 /**
  * O mês numa régua: um traço por dia, os dias de cobrança mais altos e com o logo em cima, e hoje marcado. Embaixo,
  * o que já foi cobrado e o que ainda vem. Arrastar, tocar num dia ou usar as setas leva o marcador até outro dia, e as
- * somas passam a ser até ele (incluído) e depois dele; "hoje" volta ao começo. Usa a mesma regra do Calendário (a cobrança de hoje ainda está por vir).
+ * somas passam a ser até ele (incluído) e depois dele. Só o marcador se move, com o nome do dia embaixo; ele também
+ * encaixa em hoje, para ser fácil voltar. Usa a mesma regra do Calendário (a cobrança de hoje ainda está por vir).
  * Testes grátis ficam fora, como no total. Dias iguais ou vizinhos dividem um logo só, com "+1".
  */
 export function MonthRuler({ subs }: { subs: Subscription[] }) {
@@ -43,15 +44,15 @@ export function MonthRuler({ subs }: { subs: Subscription[] }) {
   }
   const at = (day: number) => `${((day - 1) / (days - 1)) * 100}%`;
   const date = shortDate(new Date(year, month, day));
-  const beforeLabel = moved ? t("Até {n}", { n: date }) : t("Já cobrada");
+  const beforeLabel = moved ? t("Até este dia") : t("Já cobrada");
   const afterLabel = moved ? t("Depois") : t("A cobrar");
   const names = charges.filter((c) => c.day === day).map((c) => c.s.name).join(", ");
 
   const pick = (e: React.PointerEvent<HTMLElement>) => {
     const box = e.currentTarget.getBoundingClientRect();
     const raw = 1 + ((e.clientX - box.left) / box.width) * (days - 1);
-    const near = [...chargeDays].sort((a, b) => Math.abs(a - raw) - Math.abs(b - raw))[0];
-    const next = near !== undefined && Math.abs(near - raw) <= MAGNET ? near : Math.round(raw);
+    const near: number = [...chargeDays, today].sort((a, b) => Math.abs(a - raw) - Math.abs(b - raw))[0];
+    const next = Math.abs(near - raw) <= MAGNET ? near : Math.round(raw);
     setDay(Math.min(days, Math.max(1, next)));
   };
 
@@ -92,7 +93,7 @@ export function MonthRuler({ subs }: { subs: Subscription[] }) {
           if (drag.current) setDay(drag.current.from);
           drag.current = null;
         }}
-        className="relative mx-2 h-[78px] cursor-grab touch-pan-y select-none rounded-sm active:cursor-grabbing"
+        className="relative mx-2 h-[104px] cursor-grab touch-pan-y select-none rounded-sm active:cursor-grabbing"
       >
         {pins.map((p) => {
           // Num logo dividido, aparece o do dia escolhido.
@@ -114,8 +115,7 @@ export function MonthRuler({ subs }: { subs: Subscription[] }) {
         {Array.from({ length: days }, (_, i) => i + 1).map((d) => {
           const charge = chargeDays.has(d);
           const look =
-            d === today ? "h-9 w-[3px] bg-text-2"
-            : charge ? `h-7 w-0.5 ${(moved ? d <= day : d < today) ? "bg-[#8a8a8a]" : "bg-text"}`
+            charge ? `h-7 w-0.5 ${(moved ? d <= day : d < today) ? "bg-[#8a8a8a]" : "bg-text"}`
             : "h-5 w-0.5 bg-[#4a4a4a]";
           return <span key={d} aria-hidden="true" className={`absolute top-[50px] -translate-x-1/2 -translate-y-1/2 rounded-full ${look}`} style={{ left: at(d) }} />;
         })}
@@ -124,27 +124,19 @@ export function MonthRuler({ subs }: { subs: Subscription[] }) {
           className="absolute top-[50px] h-11 w-[3px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-text transition-[left] duration-100 ease-out"
           style={{ left: at(day) }}
         />
+        <span
+          aria-hidden="true"
+          className="absolute top-[78px] -translate-x-1/2 whitespace-nowrap text-[13px] font-semibold leading-[18px] text-text transition-[left] duration-100 ease-out"
+          style={{ left: at(day) }}
+        >
+          {moved ? date : t("hoje")}
+        </span>
       </div>
-      <div className="relative flex justify-between">
+      <div className="flex justify-between">
         <p className="flex flex-col gap-0.5">
           <span className="t-caption text-text-2">{beforeLabel}</span>
           <span className="t-strong tabular-nums text-text">{sum(before)}</span>
         </p>
-        <span className="pointer-events-none absolute inset-x-2 top-0">
-          <span className="absolute -translate-x-1/2 text-[13px] font-semibold leading-[18px] text-text" style={{ left: at(today) }}>
-            {moved ? (
-              <button
-                type="button"
-                onClick={() => setDay(today)}
-                className="pointer-events-auto flex h-11 min-w-11 cursor-pointer justify-center rounded-sm px-1 underline underline-offset-4"
-              >
-                {t("hoje")}
-              </button>
-            ) : (
-              <span aria-hidden="true">{t("hoje")}</span>
-            )}
-          </span>
-        </span>
         <p className="flex flex-col gap-0.5 text-right">
           <span className="t-caption text-text-2">{afterLabel}</span>
           <span className="t-strong tabular-nums text-text">{sum(after)}</span>
