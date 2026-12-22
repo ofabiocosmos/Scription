@@ -17,6 +17,7 @@ import {
   PLAN_OTHER,
   reminderText,
   maskMoney,
+  inDays,
   parseMoney,
   SERVICES,
   type Split,
@@ -57,7 +58,7 @@ export function SubscriptionForm({
   const [planId, setPlanId] = useState<string | null>(editing ? editing.planId : (startPlan?.id ?? null));
   const [price, setPrice] = useState(editing ? money(editing.price) : startPlan ? money(startPlan.price) : "");
   const [cycle, setCycle] = useState<Cycle>(editing?.cycle ?? "mensal");
-  const [nextDate, setNextDate] = useState(editing?.nextDate ?? "2026-12-18");
+  const [nextDate, setNextDate] = useState(editing?.nextDate ?? inDays(3));
   const [category, setCategory] = useState<Category>(editing?.category ?? start?.category ?? "Outros");
   const [reminder, setReminder] = useState(editing?.reminder ?? true);
   const [reminderDays, setReminderDays] = useState(editing ? (editing.reminderDays ?? 1) : state.reminderDays);
@@ -71,8 +72,8 @@ export function SubscriptionForm({
     ],
   );
   const [trialOn, setTrialOn] = useState(!!editing?.trial);
-  const [trialStart, setTrialStart] = useState(editing?.trial?.start ?? "2026-12-15");
-  const [trialEnd, setTrialEnd] = useState(editing?.trial?.end ?? "2026-12-22");
+  const [trialStart, setTrialStart] = useState(editing?.trial?.start ?? inDays(0));
+  const [trialEnd, setTrialEnd] = useState(editing?.trial?.end ?? inDays(7));
   const trialDays = trialOn && trialStart && trialEnd ? Math.round((Date.parse(trialEnd) - Date.parse(trialStart)) / 86_400_000) : 0;
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -145,6 +146,7 @@ export function SubscriptionForm({
       cycle,
       // No teste grátis, a primeira cobrança é no dia em que o teste acaba.
       nextDate: trialOn ? trialEnd : nextDate,
+      chargeDay: !trialOn && nextDate === editing?.nextDate ? editing.chargeDay : undefined,
       category,
       reminder,
       trial: trialOn ? { start: trialStart, end: trialEnd } : undefined,

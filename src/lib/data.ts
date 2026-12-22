@@ -92,6 +92,8 @@ export type Subscription = {
   price: number;
   cycle: Cycle;
   nextDate: string; // AAAA-MM-DD
+  /** Dia do mês da cobrança original, quando a data já avançou: quem paga dia 31 volta ao 31 depois de fevereiro. */
+  chargeDay?: number;
   category: Category;
   reminder: boolean;
   /** Teste grátis: do início até o fim (AAAA-MM-DD). No fim vem a primeira cobrança (= nextDate). */
@@ -120,8 +122,11 @@ export const myPrice = (s: Subscription) => (s.split ? s.split.people[0].share :
 
 export const PLAN_OTHER = "__outro";
 
-// "Hoje" fixo do protótipo, igual ao Figma.
-export const TODAY = new Date(2026, 11, 15);
+/** Hoje, à meia-noite, no relógio do aparelho. É lido ao abrir; se o dia virar com o app aberto, o Shell recarrega. */
+export const TODAY = startOfDay(new Date());
+export function startOfDay(d: Date) {
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+}
 
 export const INITIAL_SUBSCRIPTIONS: Subscription[] = [
   {
@@ -197,6 +202,8 @@ export function parseDate(iso: string) {
 export function toISO(d: Date) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
+/** Daqui a `n` dias, em AAAA-MM-DD. */
+export const inDays = (n: number) => toISO(new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() + n));
 export const shortDate = (d: Date) =>
   getLang() === "en" ? `${monthShort(d.getMonth())} ${String(d.getDate()).padStart(2, "0")}` : `${String(d.getDate()).padStart(2, "0")} ${monthShort(d.getMonth())}`;
 /** Dia e mês por extenso: "18 de dezembro", "December 18". */
@@ -261,14 +268,28 @@ export function budgetLevel(used: number, budget: number): BudgetLevel {
   return "ok";
 }
 
+/** Cobrança que já passou: avança de mês em mês (ou de ano em ano) até a próxima. A de hoje ainda conta. */
+export function rollForward(s: Subscription): Subscription {
+  const from = parseDate(s.nextDate);
+  if (from >= TODAY) return s;
+  const day = s.chargeDay ?? from.getDate();
+  const step = s.cycle === "anual" ? 12 : 1;
+  let next = from;
+  for (let k = step; next < TODAY; k += step) {
+    const last = new Date(from.getFullYear(), from.getMonth() + k + 1, 0);
+    next = new Date(last.getFullYear(), last.getMonth(), Math.min(day, last.getDate()));
+  }
+  return { ...s, nextDate: toISO(next), chargeDay: day };
+}
+
 /** Cobranças de uma assinatura num mês (0-11). Mensal: todo mês no mesmo dia; anual: só no mês da data. */
 export function chargeDayInMonth(s: Subscription, year: number, month: number): number | null {
   const next = parseDate(s.nextDate);
   const lastDay = new Date(year, month + 1, 0).getDate();
   if (s.cycle === "anual") {
-    return next.getMonth() === month ? Math.min(next.getDate(), lastDay) : null;
+    return next.getMonth() === month ? Math.min(s.chargeDay ?? next.getDate(), lastDay) : null;
   }
-  return Math.min(next.getDate(), lastDay);
+  return Math.min(s.chargeDay ?? next.getDate(), lastDay);
 }
 
 export function upcoming(subs: Subscription[]) {

@@ -22,6 +22,7 @@ import { Profile } from "./Profile";
 import { SubscriptionForm } from "./SubscriptionForm";
 import { Subscriptions } from "./Subscriptions";
 import { Welcome } from "./Welcome";
+import { startOfDay, TODAY } from "@/lib/data";
 import { useDragScroll } from "@/lib/useDragScroll";
 
 const TABS = ["/painel", "/inscricoes", "/calendario", "/novidades", "/ajustes"];
@@ -119,6 +120,15 @@ function Shell() {
       else window.localStorage.removeItem(PROFILE_KEY);
     } catch {}
   }, [state.lang, state.profile]);
+
+  // O app ficou aberto e o dia virou: ao voltar para ele, recarrega para "hoje" ser o dia certo.
+  useEffect(() => {
+    const onShow = () => {
+      if (!document.hidden && startOfDay(new Date()).getTime() !== TODAY.getTime()) window.location.reload();
+    };
+    document.addEventListener("visibilitychange", onShow);
+    return () => document.removeEventListener("visibilitychange", onShow);
+  }, []);
 
   // As inscrições ficam guardadas: recarregar a página não apaga o que a pessoa adicionou. Enquanto a lista ainda é
   // a vazia do começo (NO_SUBS, a mesma referência), nada é gravado: senão a abertura apagaria a lista salva antes de

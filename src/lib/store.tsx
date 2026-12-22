@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from "react";
-import { noticesFor, type Subscription } from "./data";
+import { noticesFor, rollForward, type Subscription } from "./data";
 import type { Lang } from "./i18n";
 
 export type Profile = { name: string; email: string; provider: "apple" | "google" | "email"; photo?: string };
@@ -59,9 +59,9 @@ export type Prefs = Pick<State, "budget" | "pending" | "reminderDays">;
 function reducer(s: State, a: Action): State {
   switch (a.type) {
     case "load":
-      return { ...s, subs: a.subs };
+      return { ...s, subs: a.subs.map(rollForward) };
     case "add":
-      return { ...s, subs: [...s.subs, a.sub], pending: s.pending.filter((id) => id !== a.sub.serviceId) };
+      return { ...s, subs: [...s.subs, rollForward(a.sub)], pending: s.pending.filter((id) => id !== a.sub.serviceId) };
     case "start": {
       // Quem volta a entrar (saiu da conta) não perde o que já tinha: pular não apaga nada.
       const known = s.subs.length > 0 || s.pending.length > 0;
@@ -79,7 +79,7 @@ function reducer(s: State, a: Action): State {
     case "pending":
       return { ...s, prefsReady: true, pending: a.ids };
     case "update":
-      return { ...s, subs: s.subs.map((x) => (x.id === a.sub.id ? a.sub : x)) };
+      return { ...s, subs: s.subs.map((x) => (x.id === a.sub.id ? rollForward(a.sub) : x)) };
     case "remove":
       return { ...s, subs: s.subs.filter((x) => x.id !== a.id) };
     case "restore": {
