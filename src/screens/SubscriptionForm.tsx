@@ -47,6 +47,9 @@ export function SubscriptionForm({
   const { go, back } = useRouter();
   const editing = id ? state.subs.find((s) => s.id === id) : undefined;
 
+  // Serviço escolhido no onboarding, aberto da lista "Complete as inscrições".
+  const pendingId = !editing && !queue && picked && state.pending.includes(picked) ? picked : null;
+
   const start = getService(editing?.serviceId ?? picked ?? "");
   const startPlan = start ? (start.plans.length > 1 ? start.plans[1] : start.plans[0]) : undefined;
   const [serviceId, setServiceId] = useState(editing?.serviceId ?? start?.id ?? OTHER_SERVICE_ID);
@@ -57,7 +60,7 @@ export function SubscriptionForm({
   const [nextDate, setNextDate] = useState(editing?.nextDate ?? "2026-12-18");
   const [category, setCategory] = useState<Category>(editing?.category ?? start?.category ?? "Outros");
   const [reminder, setReminder] = useState(editing?.reminder ?? true);
-  const [reminderDays, setReminderDays] = useState(editing?.reminderDays ?? 1);
+  const [reminderDays, setReminderDays] = useState(editing ? (editing.reminderDays ?? 1) : state.reminderDays);
   const [planLabel, setPlanLabel] = useState(editing?.planLabel ?? "");
   const [splitOn, setSplitOn] = useState(!!editing?.split);
   const [splitMode, setSplitMode] = useState<Split["mode"]>(editing?.split?.mode ?? "igual");
@@ -165,7 +168,7 @@ export function SubscriptionForm({
             icon={ChevronLeft}
             label={t("Voltar")}
             variant="ghost"
-            onClick={() => back(editing ? `/inscricao/${editing.id}` : queue ? "/adicionar/prints" : "/adicionar")}
+            onClick={() => back(editing ? `/inscricao/${editing.id}` : queue ? "/adicionar/prints" : pendingId ? "/painel" : "/adicionar")}
           />
         }
         title={editing ? t("Editar {name}", { name: editing.name }) : t("Nova inscrição")}
@@ -205,7 +208,7 @@ export function SubscriptionForm({
                 <span className="t-strong truncate text-text">{svc?.name ?? t("Outro serviço")}</span>
                 <span className="t-caption text-text-2">{svc ? t(svc.category) : t("Fora da lista")}</span>
               </span>
-              {!queue && (
+              {!queue && !pendingId && (
                 <button
                   type="button"
                   onClick={() => back("/adicionar")}
@@ -463,6 +466,17 @@ export function SubscriptionForm({
         <Button type="submit">
           {editing ? t("Salvar alterações") : queue && queue.index + 1 < queue.ids.length ? t("Salvar e ir para o próximo") : t("Salvar inscrição")}
         </Button>
+        {pendingId && (
+          <Button
+            variant="destructive"
+            onClick={() => {
+              dispatch({ type: "pending", ids: state.pending.filter((x) => x !== pendingId) });
+              back("/painel");
+            }}
+          >
+            {t("Excluir inscrição")}
+          </Button>
+        )}
       </form>
     </Screen>
   );

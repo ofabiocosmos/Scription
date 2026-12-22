@@ -14,7 +14,7 @@ import { Screen, Title } from "./shared";
 export function News() {
   const { state } = useStore();
   const { go } = useRouter();
-  const mine = new Set(state.subs.map((s) => s.serviceId));
+  const mine = new Set([...state.subs.map((s) => s.serviceId), ...state.pending]);
   const feed = NEWS.filter((n) => mine.has(n.serviceId));
   const services = Array.from(new Set(feed.map((n) => n.serviceId)));
   const [filter, setFilter] = useState<string>("todas");

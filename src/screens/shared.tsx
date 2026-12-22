@@ -2,7 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import { DiagonalArt } from "@/components/ui/details";
+import { SubscriptionRow } from "@/components/ui/blocks";
 import { Button, Card } from "@/components/ui/primitives";
+import { getService } from "@/lib/data";
 import { t } from "@/lib/i18n";
 import { useRouter } from "@/lib/store";
 
@@ -53,6 +55,14 @@ export function TopBar({ left, title, right }: { left: React.ReactNode; title: s
       {right ?? <span className="size-12" aria-hidden="true" />}
     </div>
   );
+}
+
+/** Serviço escolhido no onboarding que ainda não tem plano nem data: tocar abre o formulário já com ele. */
+export function PendingRow({ serviceId }: { serviceId: string }) {
+  const { go } = useRouter();
+  const svc = getService(serviceId);
+  if (!svc) return null;
+  return <SubscriptionRow logo={svc.logo} name={svc.name} meta={t("Falta plano e data")} onClick={() => go(`/adicionar/${serviceId}`)} />;
 }
 
 /** Começo sem inscrições (Painel e Inscrições): a arte da marca, um texto e os dois caminhos para adicionar.

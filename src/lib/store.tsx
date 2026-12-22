@@ -12,6 +12,13 @@ export type Profile = { name: string; email: string; provider: "apple" | "google
 
 type State = {
   subs: Subscription[];
+  /** Serviços (ids do catálogo) escolhidos no onboarding que ainda não têm plano nem data. Ficam numa lista à parte:
+      assim nunca entram no total, no calendário, nos Insights nem nos lembretes antes de a pessoa completar. */
+  pending: string[];
+  /** Quantos dias antes chega o lembrete das inscrições novas (escolhido no onboarding). */
+  reminderDays: number;
+  /** Orçamento, pendentes ou lembrete já mudaram: só então são gravados no navegador. */
+  prefsReady: boolean;
   budget: number;
   reminders: boolean;
   /** Tipos de aviso que a pessoa quer receber (Ajustes → Avisos). */
@@ -30,6 +37,10 @@ type Action =
   | { type: "add"; sub: Subscription }
   /** Inscrições guardadas no navegador, lidas ao abrir. */
   | { type: "load"; subs: Subscription[] }
+  /** Fim do onboarding. null = a pessoa pulou a pergunta. */
+  | { type: "start"; budget: number | null; services: string[]; reminderDays: number | null }
+  | { type: "loadPrefs"; prefs: Prefs }
+  | { type: "pending"; ids: string[] }
   | { type: "update"; sub: Subscription }
   | { type: "remove"; id: string }
   /** Desfazer a exclusão: volta para a mesma posição. */
@@ -43,12 +54,30 @@ type Action =
   | { type: "profile"; profile: Profile | null }
   | { type: "tour"; step: number | null };
 
+export type Prefs = Pick<State, "budget" | "pending" | "reminderDays">;
+
 function reducer(s: State, a: Action): State {
   switch (a.type) {
     case "load":
       return { ...s, subs: a.subs };
     case "add":
-      return { ...s, subs: [...s.subs, a.sub] };
+      return { ...s, subs: [...s.subs, a.sub], pending: s.pending.filter((id) => id !== a.sub.serviceId) };
+    case "start": {
+      // Quem volta a entrar (saiu da conta) não perde o que já tinha: pular não apaga nada.
+      const known = s.subs.length > 0 || s.pending.length > 0;
+      const fresh = a.services.filter((id) => !s.pending.includes(id) && !s.subs.some((x) => x.serviceId === id));
+      return {
+        ...s,
+        prefsReady: true,
+        budget: a.budget ?? (known ? s.budget : 0),
+        reminderDays: a.reminderDays ?? s.reminderDays,
+        pending: [...s.pending, ...fresh],
+      };
+    }
+    case "loadPrefs":
+      return { ...s, ...a.prefs, prefsReady: true };
+    case "pending":
+      return { ...s, prefsReady: true, pending: a.ids };
     case "update":
       return { ...s, subs: s.subs.map((x) => (x.id === a.sub.id ? a.sub : x)) };
     case "remove":
@@ -66,7 +95,7 @@ function reducer(s: State, a: Action): State {
     case "seen":
       return { ...s, seen: Array.from(new Set([...s.seen, ...a.ids])) };
     case "budget":
-      return { ...s, budget: a.value };
+      return { ...s, budget: a.value, prefsReady: true };
     case "theme":
       return { ...s, theme: a.theme };
     case "lang":
@@ -86,6 +115,9 @@ const StoreCtx = createContext<{ state: State; dispatch: React.Dispatch<Action> 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [state, dispatch] = useReducer(reducer, {
     subs: NO_SUBS,
+    pending: [],
+    reminderDays: 1,
+    prefsReady: false,
     budget: 500,
     reminders: true,
     alerts: { price: true, plan: true, news: true },
@@ -108,6 +140,7 @@ export function useStore() {
 export const ONBOARDED_KEY = "scription:onboarded";
 export const PROFILE_KEY = "scription:profile";
 export const SUBS_KEY = "scription:subs";
+export const PREFS_KEY = "scription:prefs";
 
 /* ---------- navegação por hash (#/painel, #/inscricao/netflix ...) ---------- */
 

@@ -10,7 +10,7 @@ import { Card, Section } from "@/components/ui/primitives";
 import { brl, budgetLevel, cap, daysUntil, getService, inTrial, trialBadge, money, monthName, monthlyTotal, myPrice, parseDate, relative, shortDate, type Subscription, TODAY, upcoming } from "@/lib/data";
 import { plural, t } from "@/lib/i18n";
 import { useRouter, useStore } from "@/lib/store";
-import { EmptyStart, Screen } from "./shared";
+import { EmptyStart, PendingRow, Screen } from "./shared";
 
 const LIST_MAX = 5;
 
@@ -46,6 +46,8 @@ export function Dashboard() {
   const { go } = useRouter();
   const [sheet, setSheet] = useState(false);
   const subs = upcoming(state.subs);
+  const pending = state.pending;
+  const started = subs.length > 0 || pending.length > 0;
   const total = monthlyTotal(state.subs);
   const paid = state.subs.filter((s) => !inTrial(s));
   const trials = upcoming(state.subs.filter(inTrial));
@@ -80,7 +82,7 @@ export function Dashboard() {
             <span className="t-caption text-card/70">{month}</span>
             <GiantTotal value={total} invert />
           </span>
-          {subs.length > 0 && <ChevronRight size={24} strokeWidth={1.75} aria-hidden="true" className="mb-[19px] shrink-0" />}
+          {started && <ChevronRight size={24} strokeWidth={1.75} aria-hidden="true" className="mb-[19px] shrink-0" />}
         </button>
         {trials.length > 0 && (
           // Testes grátis ficam fora do total até acabarem; aqui mostra quanto passam a custar e quando.
@@ -92,11 +94,13 @@ export function Dashboard() {
             {plural(trials.length, "+ 1 teste grátis · vira {v} em {d}", "+ {n} testes grátis · o primeiro vira {v} em {d}", { v: brl(myPrice(trials[0])), d: shortDate(parseDate(trials[0].nextDate)) })}
           </button>
         )}
-        {subs.length > 0 && (
+        {started && (
           <>
-            <div className="pt-3">
-              <MarkBars subs={paid} />
-            </div>
+            {paid.length > 0 && (
+              <div className="pt-3">
+                <MarkBars subs={paid} />
+              </div>
+            )}
             <button
               type="button"
               onClick={() => setSheet(true)}
@@ -112,12 +116,13 @@ export function Dashboard() {
         )}
       </div>
 
-      {subs.length === 0 ? (
+      {!started ? (
         <EmptyStart
           title={t("Nenhuma inscrição ainda")}
         />
       ) : (
         <>
+          {subs.length > 0 && (
           <Section
             id="proximas"
             title={t("Próximas cobranças")}
@@ -149,6 +154,16 @@ export function Dashboard() {
             ))}
           </Card>
           </Section>
+          )}
+          {pending.length > 0 && (
+            <Section id="completar" title={t("Complete as inscrições")}>
+              <Card as="div" className="px-4 py-2">
+                {pending.map((id) => (
+                  <PendingRow key={id} serviceId={id} />
+                ))}
+              </Card>
+            </Section>
+          )}
         </>
       )}
     </Screen>

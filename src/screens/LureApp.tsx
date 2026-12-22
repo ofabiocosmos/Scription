@@ -7,7 +7,7 @@ import { Cover } from "@/components/ui/Cover";
 import { NavBar } from "@/components/ui/NavBar";
 import { Tour } from "@/components/ui/Tour";
 import { LANG_KEY, LANGS, setCurrentLang, type Lang } from "@/lib/i18n";
-import { NO_SUBS, ONBOARDED_KEY, PROFILE_KEY, RouterProvider, SUBS_KEY, StoreProvider, useRouter, useStore, type Direction } from "@/lib/store";
+import { NO_SUBS, ONBOARDED_KEY, PREFS_KEY, PROFILE_KEY, RouterProvider, SUBS_KEY, StoreProvider, useRouter, useStore, type Direction } from "@/lib/store";
 import { Calendar } from "./Calendar";
 import { Catalog } from "./Catalog";
 import { News } from "./News";
@@ -102,6 +102,11 @@ function Shell() {
       const subs = window.localStorage.getItem(SUBS_KEY);
       if (subs) dispatch({ type: "load", subs: JSON.parse(subs) });
     } catch {}
+    try {
+      const p = JSON.parse(window.localStorage.getItem(PREFS_KEY) ?? "null");
+      if (p && typeof p.budget === "number" && Array.isArray(p.pending) && typeof p.reminderDays === "number")
+        dispatch({ type: "loadPrefs", prefs: { budget: p.budget, pending: p.pending, reminderDays: p.reminderDays } });
+    } catch {}
     loaded.current = true;
   }, [dispatch]);
 
@@ -124,6 +129,14 @@ function Shell() {
       window.localStorage.setItem(SUBS_KEY, JSON.stringify(state.subs));
     } catch {}
   }, [state.subs]);
+
+  // Orçamento, serviços a completar e lembrete padrão, com o mesmo cuidado: só grava depois da primeira mudança.
+  useEffect(() => {
+    if (!state.prefsReady) return;
+    try {
+      window.localStorage.setItem(PREFS_KEY, JSON.stringify({ budget: state.budget, pending: state.pending, reminderDays: state.reminderDays }));
+    } catch {}
+  }, [state.prefsReady, state.budget, state.pending, state.reminderDays]);
 
   return (
     <div data-app-root data-theme={state.theme} className="relative h-full w-full overflow-hidden bg-app text-text transition-colors duration-300">

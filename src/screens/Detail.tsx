@@ -29,8 +29,9 @@ export function Detail({ id }: { id: string }) {
   const svc = getService(sub.serviceId);
   const plan = planName(sub);
   const next = parseDate(sub.nextDate);
-  // Planos comparam o preço cheio por mês, não só a sua parte.
+  // Os planos mostram o preço cheio; a diferença é na sua parte quando a conta é dividida (mesma conta dos Insights).
   const current = sub ? (sub.cycle === "anual" ? sub.price / 12 : sub.price) : 0;
+  const share = sub.split && sub.price > 0 ? myPrice(sub) / sub.price : 1;
   const plans = svc ? [...svc.plans].sort((a, b) => a.price - b.price) : [];
   const trial = inTrial(sub) ? trialProgress(sub) : null;
   const per = sub.cycle === "anual" ? t("ano") : t("mês");
@@ -156,7 +157,7 @@ export function Detail({ id }: { id: string }) {
             </div>
             <ul className="flex flex-col gap-2">
               {plans.map((p) => (
-                <PlanOption key={p.id} name={t(p.name)} price={p.price} isCurrent={p.id === sub.planId} delta={p.price - current} />
+                <PlanOption key={p.id} name={t(p.name)} price={p.price} isCurrent={p.id === sub.planId} delta={(p.price - current) * share} shared={!!split} />
               ))}
             </ul>
           </section>

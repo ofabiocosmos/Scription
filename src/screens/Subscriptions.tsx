@@ -4,7 +4,7 @@ import { Trash2 } from "lucide-react";
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { useRef, useState } from "react";
 import { SubscriptionRow } from "@/components/ui/blocks";
-import { Card, Chip, Divider } from "@/components/ui/primitives";
+import { Card, Chip, Divider, Section } from "@/components/ui/primitives";
 import { Toast } from "@/components/ui/Toast";
 import { DiagonalArt } from "@/components/ui/details";
 import {
@@ -24,22 +24,31 @@ import {
 } from "@/lib/data";
 import { useRouter, useStore } from "@/lib/store";
 import { plural, t } from "@/lib/i18n";
-import { EmptyStart, Screen, Title } from "./shared";
+import { EmptyStart, PendingRow, Screen, Title } from "./shared";
 
 export function Subscriptions() {
   const { state, dispatch } = useStore();
   const { go } = useRouter();
   const [filter, setFilter] = useState<Category | "Todas">("Todas");
-  const [undo, setUndo] = useState<{ sub: Subscription; index: number; key: number } | null>(null);
+  const [undo, setUndo] = useState<{ name: string; restore: () => void; key: number } | null>(null);
   const toastSeq = useRef(0);
   const list = upcoming(state.subs).filter((s) => filter === "Todas" || s.category === filter);
+  const pending = state.pending.filter((id) => filter === "Todas" || getService(id)?.category === filter);
+  const started = state.subs.length > 0 || state.pending.length > 0;
   const trials = list.filter(inTrial).length;
 
   function remove(sub: Subscription) {
     const index = state.subs.findIndex((s) => s.id === sub.id);
     dispatch({ type: "remove", id: sub.id });
     toastSeq.current += 1;
-    setUndo({ sub, index, key: toastSeq.current });
+    setUndo({ name: sub.name, restore: () => dispatch({ type: "restore", sub, index }), key: toastSeq.current });
+  }
+
+  function removePending(id: string) {
+    const before = state.pending;
+    dispatch({ type: "pending", ids: before.filter((x) => x !== id) });
+    toastSeq.current += 1;
+    setUndo({ name: getService(id)?.name ?? id, restore: () => dispatch({ type: "pending", ids: before }), key: toastSeq.current });
   }
 
   return (
@@ -48,7 +57,7 @@ export function Subscriptions() {
         <Title>{t("Inscrições")}</Title>
 
         {/* Sem nenhuma inscrição não há o que filtrar: as abas só aparecem depois da primeira. */}
-        {state.subs.length > 0 && (
+        {started && (
         <div role="group" aria-label={t("Filtrar por categoria")} data-drag-scroll className="no-scrollbar -mx-4 flex overflow-x-auto px-1.5 py-1">
           {(["Todas", ...CATEGORIES] as const).map((c) => (
             <Chip key={c} selected={filter === c} onClick={() => setFilter(c)} className="shrink-0">
@@ -58,6 +67,7 @@ export function Subscriptions() {
         </div>
         )}
 
+        {(list.length > 0 || pending.length === 0) && (
         <div className="flex items-baseline justify-between pt-2" aria-live="polite">
           <span className="t-caption text-text-2">
             {plural(list.length, "1 inscrição", "{n} inscrições")}
@@ -65,12 +75,13 @@ export function Subscriptions() {
           </span>
           <span className="t-number text-text">{t("{v} / mês", { v: money(monthlyTotal(list)) })}</span>
         </div>
+        )}
 
-        {state.subs.length === 0 ? (
+        {!started ? (
           <EmptyStart
             title={t("Sua lista começa aqui")}
           />
-        ) : list.length === 0 ? (
+        ) : list.length === 0 ? pending.length > 0 ? null : (
           <Card className="flex flex-col items-center gap-1 px-5 py-8 text-center">
             <DiagonalArt />
             <p className="t-strong pt-2 text-text">{filter === "Todas" ? t("Nenhuma inscrição ainda") : t("Nenhuma inscrição em {c}", { c: t(filter) })}</p>
@@ -107,16 +118,33 @@ export function Subscriptions() {
             </ul>
           </Card>
         )}
+
+        {pending.length > 0 && (
+          <Section id="completar" title={t("Complete as inscrições")}>
+            <Card as="div" className="px-4 py-1">
+              <ul>
+                {pending.map((id, i) => (
+                  <li key={id}>
+                    {i > 0 && <Divider />}
+                    <SwipeToDelete name={getService(id)?.name ?? id} onDelete={() => removePending(id)}>
+                      <PendingRow serviceId={id} />
+                    </SwipeToDelete>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          </Section>
+        )}
       </Screen>
 
       <AnimatePresence>
         {undo && (
           <Toast
             key={undo.key}
-            message={t("Você removeu {name}", { name: undo.sub.name })}
+            message={t("Você removeu {name}", { name: undo.name })}
             action={t("Desfazer")}
             onAction={() => {
-              dispatch({ type: "restore", sub: undo.sub, index: undo.index });
+              undo.restore();
               setUndo(null);
             }}
             onDone={() => setUndo(null)}

@@ -17,7 +17,8 @@ export function SubscriptionRow({
   logo: string | null;
   name: string;
   meta: string;
-  price: number;
+  /** Sem preço: inscrição que ainda falta completar. */
+  price?: number;
   /** Etiqueta curta embaixo do nome, por exemplo "Teste grátis · termina em 2 dias". */
   badge?: string;
   onClick: () => void;
@@ -26,7 +27,7 @@ export function SubscriptionRow({
     <button
       type="button"
       onClick={onClick}
-      aria-label={`${name}, ${meta}${badge ? `, ${badge}` : ""}, R$ ${money(price)}`}
+      aria-label={`${name}, ${meta}${badge ? `, ${badge}` : ""}${price === undefined ? "" : `, R$ ${money(price)}`}`}
       className="flex min-h-16 w-full cursor-pointer items-center gap-3 rounded-md py-3 text-left transition-opacity duration-150 active:opacity-60"
     >
       <Logo logo={logo} name={name} />
@@ -35,7 +36,7 @@ export function SubscriptionRow({
         <span className="t-caption truncate text-text-2">{meta}</span>
         {badge && <span className="t-caption mt-1 self-start whitespace-nowrap rounded-full bg-subtle px-2 py-0.5 text-text">{badge}</span>}
       </span>
-      <span className="t-number text-text">{money(price)}</span>
+      {price !== undefined && <span className="t-number text-text">{money(price)}</span>}
       <ChevronRight size={24} strokeWidth={1.75} aria-hidden="true" className="shrink-0 text-text-2" />
     </button>
   );
@@ -79,7 +80,7 @@ export function BudgetBar({ used, budget }: { used: number; budget: number }) {
   );
 }
 
-export function PlanOption({ name, price, isCurrent, delta }: { name: string; price: number; isCurrent: boolean; delta: number }) {
+export function PlanOption({ name, price, isCurrent, delta, shared = false }: { name: string; price: number; isCurrent: boolean; delta: number; shared?: boolean }) {
   return (
     <li
       className={`flex items-center gap-3 rounded-md bg-card p-4 ${
@@ -98,10 +99,10 @@ export function PlanOption({ name, price, isCurrent, delta }: { name: string; pr
             </>
           ) : delta < 0 ? (
             <>
-              <TrendingDown size={16} strokeWidth={1.75} aria-hidden="true" className="text-text" /> {t("Economize {v}/mês", { v: brl(-delta) })}
+              <TrendingDown size={16} strokeWidth={1.75} aria-hidden="true" className="text-text" /> {t(shared ? "Economize {v}/mês na sua parte" : "Economize {v}/mês", { v: brl(-delta) })}
             </>
           ) : (
-            <>{t("+ {v}/mês", { v: brl(delta) })}</>
+            <>{t(shared ? "+ {v}/mês na sua parte" : "+ {v}/mês", { v: brl(delta) })}</>
           )}
         </span>
       </div>
