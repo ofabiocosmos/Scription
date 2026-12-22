@@ -19,7 +19,7 @@ src/
 docs/                       esta documentação e as imagens
 ```
 
-[`LureApp.tsx`](../src/screens/LureApp.tsx) é o ponto de partida: escolhe a tela pela rota, lê e grava os dados salvos e cuida das transições.
+[`ScriptionApp.tsx`](../src/screens/ScriptionApp.tsx) é o ponto de partida: escolhe a tela pela rota, lê e grava os dados salvos e cuida das transições.
 
 ## Rotas
 

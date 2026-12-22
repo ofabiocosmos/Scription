@@ -50,4 +50,4 @@ Da mais nova para a mais antiga.
 
 ## 15/12/2026
 
-- **Início** Protótipo do Lure em Next.js (direção Névoa)
+- **Início** Protótipo em Next.js (direção Névoa)

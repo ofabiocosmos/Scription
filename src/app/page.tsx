@@ -1,10 +1,10 @@
 import { DeviceFrame } from "@/components/presentation/DeviceFrame";
-import { LureApp } from "@/screens/LureApp";
+import { ScriptionApp } from "@/screens/ScriptionApp";
 
 export default function Home() {
   return (
     <DeviceFrame>
-      <LureApp />
+      <ScriptionApp />
     </DeviceFrame>
   );
 }

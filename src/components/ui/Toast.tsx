@@ -33,7 +33,7 @@ export function Toast({
     return () => window.clearTimeout(t);
   }, [duration]);
 
-  const host = typeof document !== "undefined" ? document.getElementById("lure-overlay") : null;
+  const host = typeof document !== "undefined" ? document.getElementById("scription-overlay") : null;
   const toast = (
     <div className="pointer-events-none absolute inset-x-4 bottom-24 flex justify-center">
       <motion.div

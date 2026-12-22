@@ -11,7 +11,7 @@ export const LANGS: { value: Lang; label: string; htmlLang: string }[] = [
 
 export const LANG_KEY = "scription:lang";
 
-// Idioma atual. O app inteiro é remontado quando ele muda (ver LureApp), então funções fora de componentes
+// Idioma atual. O app inteiro é remontado quando ele muda (ver ScriptionApp), então funções fora de componentes
 // (datas, avisos) também leem o valor certo.
 let current: Lang = "pt";
 export function setCurrentLang(l: Lang) {

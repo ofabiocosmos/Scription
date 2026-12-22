@@ -58,7 +58,7 @@ export function Sheet({
     };
   }, []);
 
-  const host = typeof document !== "undefined" ? document.getElementById("lure-overlay") : null;
+  const host = typeof document !== "undefined" ? document.getElementById("scription-overlay") : null;
   const sheet = (
     <div className="pointer-events-auto absolute inset-0 overflow-hidden">
       <motion.div

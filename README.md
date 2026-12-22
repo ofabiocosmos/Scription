@@ -82,8 +82,8 @@ O que a pessoa cadastra fica guardado só no navegador dela.
 Precisa do [Node.js](https://nodejs.org) 20.9 ou mais novo.
 
 ```bash
-git clone https://github.com/ofabiocosmos/Lure.git
-cd Lure
+git clone https://github.com/ofabiocosmos/Lure.git scription
+cd scription
 npm install
 npm run dev
 ```
@@ -102,8 +102,6 @@ Para ver o primeiro acesso de novo, apague os dados do site no navegador.
 ## Feito com
 
 [Next.js 16](https://nextjs.org), [React 19](https://react.dev), TypeScript, [Tailwind CSS 4](https://tailwindcss.com), [Motion](https://motion.dev) e [Lucide](https://lucide.dev). As telas foram desenhadas no Figma, e o site está na Vercel.
-
-O repositório se chama Lure, o primeiro nome do projeto.
 
 ## Marcas
 

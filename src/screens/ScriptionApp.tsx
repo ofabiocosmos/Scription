@@ -169,7 +169,7 @@ function Shell() {
       )}
       {state.tour !== null && path === "/painel" && <Tour step={state.tour} />}
       </div>
-      <div id="lure-overlay" className="pointer-events-none absolute inset-0 z-40" />
+      <div id="scription-overlay" className="pointer-events-none absolute inset-0 z-40" />
       <AnimatePresence>
         {cover === "pending" && (
           <motion.div key="pending" aria-hidden="true" className="absolute inset-0 z-50 bg-brand" exit={{ opacity: 0, transition: { duration: 0.15 } }} />
@@ -180,7 +180,7 @@ function Shell() {
   );
 }
 
-export function LureApp() {
+export function ScriptionApp() {
   return (
     <MotionConfig reducedMotion="user">
       <StoreProvider>
