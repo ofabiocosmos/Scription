@@ -16,9 +16,7 @@ import {
   monthName,
   monthHistory,
   monthShort,
-  monthlyValue,
   myPrice,
-  NEW_THIS_MONTH,
   parseDate,
   PLAN_NOTE,
   planName,
@@ -57,7 +55,7 @@ function arc(a0: number, a1: number, r = R) {
 const pct = (v: number, tot: number) => (tot > 0 ? Math.round((v / tot) * 100) : 0);
 const signed = (v: number) => `${v >= 0 ? "+" : "−"}${money(Math.abs(v))}`;
 
-/** Insights: projeção, distribuição (no formato do Anel), histórico de preços, comparações e custo-benefício. */
+/** Insights: projeção, distribuição (no formato do Anel), histórico de preços e onde dá para economizar. */
 export function Insights() {
   const { state } = useStore();
   const { go, back } = useRouter();
@@ -131,8 +129,7 @@ export function Insights() {
             onOpen={(id) => go(`/inscricao/${id}`)}
           />
           <HistoryCard subs={paid} />
-          <Comparisons subs={paid} total={total} budget={state.budget} />
-          <ValueCard subs={paid} />
+          <SavingsCard subs={paid} />
         </>
       )}
     </Screen>
@@ -145,7 +142,6 @@ function ProjectionCard({ subs }: { subs: Subscription[] }) {
   const months = projection(subs, 12);
   const sum = months.reduce((tot, m) => tot + m.value, 0);
   const shown = months.slice(0, 6);
-  const now = subs.filter((s) => !inTrial(s)).reduce((tot, s) => tot + myPrice(s), 0);
   // Reajustes já anunciados que mudam o valor de um mês para o outro.
   const raises = shown.flatMap((m, k) => {
     const prevDate = k === 0 ? TODAY : new Date(shown[k - 1].year, shown[k - 1].month, 28);
@@ -156,7 +152,9 @@ function ProjectionCard({ subs }: { subs: Subscription[] }) {
   });
   const raised = new Set(raises.map((r) => `${r.m.year}-${r.m.month}`));
   const max = Math.max(...shown.map((m) => m.value));
-  const min = Math.min(...shown.map((m) => m.value), now);
+  const min = Math.min(...shown.map((m) => m.value));
+  // As barras partem do zero. Se os meses são quase iguais, elas não dizem nada e ficam de fora.
+  const varies = max > 0 && (max - min) / max >= 0.05;
   const first = raises[0];
 
   return (
@@ -167,17 +165,18 @@ function ProjectionCard({ subs }: { subs: Subscription[] }) {
         <span className="t-number-lg text-[32px] font-display leading-10">{money(sum)}</span>
       </p>
       <p className="t-caption text-text-2">
-        {t("nos próximos 12 meses, se nada mudar.")}
-        {first && ` ${t("Já conta o reajuste de {name} em {m} ({v}/mês).", { name: first.s.name, m: monthName(first.m.month), v: signed(first.d) })}`}
+        {first
+          ? t("nos próximos 12 meses, já com o reajuste de {name} em {m} ({v}/mês).", { name: first.s.name, m: monthName(first.m.month), v: signed(first.d) })
+          : t("nos próximos 12 meses, se nada mudar.")}
       </p>
-      <div
+      {varies && <div
         role="img"
         aria-label={shown.map((m) => `${monthName(m.month)}: ${brl(m.value)}`).join("; ")}
         className="flex h-[120px] items-end gap-2 pt-3"
       >
         {shown.map((m, i) => {
           const up = raised.has(`${m.year}-${m.month}`);
-          const h = 28 + (max > min ? ((m.value - min) / (max - min)) * 64 : 32);
+          const h = Math.max(4, (m.value / max) * 92);
           return (
             <div key={`${m.year}-${m.month}`} className="flex flex-1 flex-col items-center gap-1.5">
               <motion.span
@@ -194,12 +193,7 @@ function ProjectionCard({ subs }: { subs: Subscription[] }) {
             </div>
           );
         })}
-      </div>
-      <p className="t-caption text-text-2">
-        {first
-          ? t("{m} sobe {v} por causa do reajuste de {name}.", { m: cap(monthName(first.m.month)), v: money(first.d), name: first.s.name })
-          : t("Sem reajustes anunciados nos próximos meses.")}
-      </p>
+      </div>}
     </Card>
     </Section>
   );
@@ -240,7 +234,7 @@ function MonthByMonth({ history, index, onSelect }: { history: MonthTotal[]; ind
       <Card as="div" className="flex flex-col gap-4 p-5">
         <div className="flex flex-col gap-0.5" aria-live="polite">
           <span className="t-caps text-text-2">
-            {monthName(cur.month)} {cur.year}
+            {cap(monthName(cur.month))} {cur.year}
           </span>
           <p className="flex items-baseline gap-1 text-text">
             <span className="t-strong text-text-2">R$</span>
@@ -394,31 +388,10 @@ function Distribution({
 
 /* ---------- Histórico de preços ---------- */
 
-function Spark({ prices }: { prices: number[] }) {
-  const w = 64;
-  const h = 24;
-  if (prices.length < 2) return <svg width={w} height={h} aria-hidden="true"><line x1={2} x2={w - 2} y1={h / 2} y2={h / 2} stroke="var(--text-2)" strokeWidth={1.5} /></svg>;
-  const lo = Math.min(...prices);
-  const hi = Math.max(...prices);
-  const y = (v: number) => h - 3 - ((v - lo) / (hi - lo || 1)) * (h - 6);
-  const step = (w - 4) / prices.length;
-  // Degraus: o preço fica igual até o reajuste.
-  let d = `M2 ${y(prices[0])}`;
-  prices.forEach((p, i) => {
-    if (i > 0) d += `V${y(p)}`;
-    d += `H${2 + step * (i + 1)}`;
-  });
-  return (
-    <svg width={w} height={h} aria-hidden="true">
-      <path d={d} fill="none" stroke="var(--accent)" strokeWidth={1.75} strokeLinejoin="round" />
-    </svg>
-  );
-}
-
 function HistoryCard({ subs }: { subs: Subscription[] }) {
   const rows = subs
     .map((s) => ({ s, hist: PRICE_HISTORY[`${s.serviceId}:${s.planId}`] }))
-    .filter((r) => r.hist)
+    .filter((r) => r.hist && r.hist.length > 1)
     .slice(0, 5);
   if (!rows.length) return null;
   return (
@@ -441,10 +414,7 @@ function HistoryCard({ subs }: { subs: Subscription[] }) {
                   <span className="t-strong text-text">{s.name}</span>
                   <span className="t-caption text-text-2">{prices.map(money).join(" → ")}</span>
                 </span>
-                <Spark prices={prices} />
-                <span className={`t-caption w-[84px] text-right ${hist.length > 1 ? "font-semibold text-text" : "text-text-2"}`}>
-                  {hist.length > 1 ? `+${change}% ${when}` : t("sem mudança")}
-                </span>
+                <span className="t-strong shrink-0 text-right text-text">{`+${change}% ${when}`}</span>
               </div>
             </li>
           );
@@ -455,54 +425,9 @@ function HistoryCard({ subs }: { subs: Subscription[] }) {
   );
 }
 
-/* ---------- Comparações ---------- */
+/* ---------- Dá para economizar ---------- */
 
-function Comparisons({ subs, total, budget }: { subs: Subscription[]; total: number; budget: number }) {
-  const added = subs.filter((s) => NEW_THIS_MONTH.includes(s.id));
-  const before = total - added.reduce((tot, s) => tot + monthlyValue(s), 0);
-  const diff = total - before;
-  const prev = (TODAY.getMonth() + 11) % 12;
-  const avg = total / subs.length;
-  const used = pct(total, budget);
-  const rows: [string, string, string][] = [
-    [
-      `${cap(monthName(prev))} → ${monthName(TODAY.getMonth())}`,
-      added.length
-        ? `${before > 0 ? `+${pct(diff, before)}%` : ""} · ${plural(added.length, "entrou {names}", "entraram {names}", { names: added.map((s) => s.name).join(", ") })}`
-        : t("sem inscrições novas"),
-      signed(diff),
-    ],
-    [t("Média por inscrição"), t("por mês"), money(avg)],
-    ...(budget > 0
-      ? [[t("Orçamento"), total <= budget ? t("sobram {v} este mês", { v: money(budget - total) }) : t("passou {v} este mês", { v: money(total - budget) }), `${used}%`] as [string, string, string]]
-      : []),
-  ];
-  return (
-    <Section id="comp" title={t("Comparações")}>
-    <Card as="div" className="px-5 pb-2 pt-3">
-      <ul>
-        {rows.map(([title, meta, value], i) => (
-          <li key={title}>
-            {i > 0 && <Divider />}
-            <div className="flex items-center gap-3 py-3">
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="t-strong text-text">{title}</span>
-                <span className="t-caption text-text-2">{meta}</span>
-              </span>
-              <span className="t-number-lg text-[20px] font-display text-text">{value}</span>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </Card>
-    </Section>
-  );
-}
-
-/* ---------- Custo-benefício ---------- */
-
-function ValueCard({ subs }: { subs: Subscription[] }) {
-  const perDay = [...subs].map((s) => ({ s, v: monthlyValue(s) / 30 })).sort((a, b) => b.v - a.v).slice(0, 4);
+function SavingsCard({ subs }: { subs: Subscription[] }) {
   const savings = subs
     .map((s) => {
       const svc = getService(s.serviceId);
@@ -517,23 +442,11 @@ function ValueCard({ subs }: { subs: Subscription[] }) {
     .sort((a, b) => b.save - a.save)
     .slice(0, 3);
 
+  if (!savings.length) return null;
   return (
-    <Section id="cb" title={t("Custo-benefício")}>
-    <Card as="div" className="px-5 pb-2 pt-3">
-      <h3 className="t-strong pt-3 text-text">{t("Quanto cada uma custa por dia")}</h3>
-      <ul className="pb-2 pt-1">
-        {perDay.map(({ s, v }) => (
-          <li key={s.id} className="flex min-h-9 items-center justify-between">
-            <span className="t-body text-text">{s.name}</span>
-            <span className="t-number text-text">{t("{v}/dia", { v: money(v) })}</span>
-          </li>
-        ))}
-      </ul>
-      {savings.length > 0 && (
-        <>
-          <Divider />
-          <h3 className="t-strong pt-3 text-text">{t("Dá para economizar")}</h3>
-          <ul className="pb-1">
+    <Section id="cb" title={t("Dá para economizar")}>
+    <Card as="div" className="px-5 py-2">
+          <ul>
             {savings.map(({ s, plan, save, note }) => (
               <li key={s.id} className="flex items-center gap-3 py-2.5">
                 <span className="flex min-w-0 flex-1 flex-col">
@@ -545,8 +458,6 @@ function ValueCard({ subs }: { subs: Subscription[] }) {
               </li>
             ))}
           </ul>
-        </>
-      )}
     </Card>
     </Section>
   );

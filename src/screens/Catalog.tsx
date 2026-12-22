@@ -77,7 +77,7 @@ export function Catalog() {
                 <Divider />
               </div>
             )}
-            <h2 id={`cat-${c}`} className="t-caps text-text-2">
+            <h2 id={`cat-${c}`} className="t-strong text-text">
               {t(c)}
             </h2>
             {/* Cada categoria rola para o lado; o último app fica cortado na borda para mostrar que tem mais. */}
@@ -142,7 +142,7 @@ function OptionCard({
       className={`flex min-h-16 w-full cursor-pointer items-center gap-4 rounded-md border border-border-card bg-card px-4 py-3 text-left transition-transform duration-150 active:scale-[0.98] motion-reduce:active:scale-100 ${className}`}
       {...rest}
     >
-      <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-sm bg-subtle text-text">
+      <span aria-hidden="true" className="flex size-6 shrink-0 items-center justify-center text-text">
         <Icon size={20} strokeWidth={1.75} />
       </span>
       <span className="flex min-w-0 flex-1 flex-col">

@@ -131,7 +131,7 @@ export function Detail({ id }: { id: string }) {
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="t-strong truncate text-text">{i === 0 ? t("Você") : p.name}</span>
-                      <span className="t-caption text-text-2">{i === 0 ? t("Sua parte") : p.paid ? t("Pagou") : t("Ainda não pagou")}</span>
+                      {i > 0 && <span className="t-caption text-text-2">{p.paid ? t("Pagou") : t("Ainda não pagou")}</span>}
                     </span>
                     <span className="t-number text-text">{money(p.share)}</span>
                     {i === 0 ? (

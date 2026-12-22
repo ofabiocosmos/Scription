@@ -1,16 +1,14 @@
 "use client";
 
-import type { LucideIcon } from "lucide-react";
-import { CalendarClock, ChevronLeft, Gift, Tag, TrendingUp } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Logo } from "@/components/ui/Logo";
 import { Card, Divider, IconButton } from "@/components/ui/primitives";
-import { brl, monthlyTotal, myPrice, priceOn, type Notice, type NoticeKind } from "@/lib/data";
+import { brl, monthlyTotal, myPrice, priceOn, getService, type Notice } from "@/lib/data";
 import { useNotices, useRouter, useStore } from "@/lib/store";
 import { DiagonalArt } from "@/components/ui/details";
 import { t } from "@/lib/i18n";
 import { Screen, TopBar } from "./shared";
-
-const ICON: Record<NoticeKind, LucideIcon> = { preco: TrendingUp, plano: Tag, cobranca: CalendarClock, teste: Gift };
 
 /** Avisos: mudança de preço, mudança de plano e cobranças próximas. */
 export function Notices() {
@@ -53,13 +51,13 @@ export function Notices() {
         ].map(([title, items]) =>
           (items as Notice[]).length ? (
             <section key={title as string} aria-labelledby={`av-${title}`} className="flex flex-col gap-2 pt-2">
-              <h2 id={`av-${title}`} className="t-caps text-text-2">
+              <h2 id={`av-${title}`} className="t-strong text-text">
                 {t(title as string)}
               </h2>
               <Card className="px-4 py-1">
                 <ul>
                   {(items as Notice[]).map((n, i) => {
-                    const Icon = ICON[n.kind];
+                    const svc = getService(n.serviceId);
                     const isNew = fresh.has(n.id);
                     return (
                       <li key={n.id}>
@@ -69,9 +67,7 @@ export function Notices() {
                           onClick={() => open(n)}
                           className="flex w-full cursor-pointer gap-3 py-3.5 text-left"
                         >
-                          <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-sm bg-subtle text-text">
-                            <Icon size={20} strokeWidth={1.75} />
-                          </span>
+                          <Logo logo={svc?.logo ?? null} name={svc?.name ?? n.title} />
                           <span className="flex min-w-0 flex-1 flex-col gap-1">
                             <span className="t-strong text-text">
                               {n.title}

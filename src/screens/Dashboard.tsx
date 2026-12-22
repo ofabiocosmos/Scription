@@ -1,16 +1,45 @@
 "use client";
 
-import { ChartPie, Pencil } from "lucide-react";
+import { ChevronRight, Pencil } from "lucide-react";
 import { AnimatePresence } from "motion/react";
 import { useState } from "react";
 import { BudgetSheet } from "@/components/ui/BudgetSheet";
 import { GiantTotal, MarkBars } from "@/components/ui/details";
-import { LEVEL_BG, StatCard, SubscriptionRow } from "@/components/ui/blocks";
+import { LEVEL_BG, SubscriptionRow } from "@/components/ui/blocks";
 import { Card, Section } from "@/components/ui/primitives";
-import { brl, budgetLevel, cap, daysUntil, getService, inTrial, trialBadge, money, monthName, monthlyTotal, myPrice, parseDate, planName, relative, shortDate, TODAY, upcoming } from "@/lib/data";
+import { brl, budgetLevel, cap, daysUntil, getService, inTrial, trialBadge, money, monthName, monthlyTotal, myPrice, parseDate, relative, shortDate, type Subscription, TODAY, upcoming } from "@/lib/data";
 import { plural, t } from "@/lib/i18n";
 import { useRouter, useStore } from "@/lib/store";
 import { EmptyStart, Screen } from "./shared";
+
+const LIST_MAX = 5;
+
+/** Próximas cobranças por prazo: já passou, esta semana (7 dias), resto do mês e cada mês seguinte. Mostra até
+    LIST_MAX linhas; a soma só aparece quando o grupo está inteiro na tela, para bater com as linhas. */
+function groupByDue(subs: Subscription[]) {
+  const all = new Map<string, { key: string; label: string; subs: Subscription[] }>();
+  for (const s of subs) {
+    const d = parseDate(s.nextDate);
+    const n = daysUntil(d);
+    const thisMonth = d.getMonth() === TODAY.getMonth() && d.getFullYear() === TODAY.getFullYear();
+    const m = monthName(d.getMonth());
+    const [key, label] =
+      n < 0 ? ["antes", t("Antes de hoje")]
+      : n <= 7 ? ["semana", t("Esta semana")]
+      : thisMonth ? ["mes", t("Ainda em {m}", { m })]
+      : [`${d.getFullYear()}-${d.getMonth()}`, t("Em {m}", { m: d.getFullYear() > TODAY.getFullYear() + 1 ? `${m} ${d.getFullYear()}` : m })];
+    const g = all.get(key) ?? { key, label, subs: [] };
+    g.subs.push(s);
+    all.set(key, g);
+  }
+  let left = LIST_MAX;
+  return [...all.values()].flatMap((g) => {
+    const shown = g.subs.slice(0, Math.max(left, 0));
+    left -= shown.length;
+    if (!shown.length) return [];
+    return [{ ...g, subs: shown, sum: shown.length === g.subs.length ? g.subs.reduce((tot, s) => tot + myPrice(s), 0) : null }];
+  });
+}
 
 export function Dashboard() {
   const { state, dispatch } = useStore();
@@ -21,17 +50,14 @@ export function Dashboard() {
   const paid = state.subs.filter((s) => !inTrial(s));
   const trials = upcoming(state.subs.filter(inTrial));
   const month = `${cap(monthName(TODAY.getMonth()))} ${TODAY.getFullYear()}`;
-  const next = subs[0];
-  const week = subs.filter((s) => {
-    const d = daysUntil(parseDate(s.nextDate));
-    return d >= 0 && d <= 7;
-  });
-  const weekSum = week.reduce((tot, s) => tot + myPrice(s), 0);
   const level = budgetLevel(total, state.budget);
-  const pct = state.budget > 0 ? Math.round((total / state.budget) * 100) : 0;
-
-  const pill =
-    "t-strong inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-[14px] bg-card/12 px-3 text-card transition-transform duration-150 active:scale-[0.97] motion-reduce:active:scale-100";
+  const groups = groupByDue(subs);
+  const budgetText =
+    state.budget <= 0
+      ? t("Sem orçamento")
+      : level === "over"
+        ? t("{v} acima do orçamento", { v: brl(total - state.budget) })
+        : t("{v} livres de {b}", { v: brl(state.budget - total), b: brl(state.budget) });
 
   return (
     <>
@@ -40,29 +66,21 @@ export function Dashboard() {
         {t("Painel")} · {month}
       </h1>
 
-      <Section id="resumo" title={t("Resumo do mês")}>
-      {/* O mês na forma da marca, invertido como o ícone do app: cartão escuro no tema claro e claro no escuro. */}
+      {/* O mês na forma da marca, invertido como o ícone do app: cartão escuro no tema claro e claro no escuro.
+          Sem botões: tocar no total abre os Insights e tocar no orçamento abre o ajuste. */}
       <div className="flex flex-col gap-1 rounded-lg bg-text p-5 text-card">
-        {/* O total leva aos Insights (o mesmo que o botão Insights, mais abaixo). */}
         <button
           type="button"
           data-tour="total"
           onClick={() => go("/insights")}
           aria-label={t("Total mensal: {v}. Abrir Insights", { v: brl(total) })}
-          className="-m-2 flex cursor-pointer flex-col gap-1 rounded-lg p-2 text-left transition-transform duration-150 active:scale-[0.98] motion-reduce:active:scale-100"
+          className="-m-2 flex cursor-pointer items-end justify-between gap-2 rounded-lg p-2 text-left transition-transform duration-150 active:scale-[0.98] motion-reduce:active:scale-100"
         >
-          <span className="flex items-baseline justify-between gap-3">
+          <span className="flex min-w-0 flex-col gap-1">
             <span className="t-caption text-card/70">{month}</span>
-            {state.budget > 0 && subs.length > 0 && (
-              <span className="t-caption flex items-center gap-1.5 text-card/70">
-                <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${LEVEL_BG[level]}`} />
-                {level === "over"
-                  ? t("{v} acima do orçamento", { v: brl(total - state.budget) })
-                  : t("{p}% de {v}", { p: pct, v: brl(state.budget) })}
-              </span>
-            )}
+            <GiantTotal value={total} invert />
           </span>
-          <GiantTotal value={total} invert />
+          {subs.length > 0 && <ChevronRight size={24} strokeWidth={1.75} aria-hidden="true" className="mb-[19px] shrink-0" />}
         </button>
         {trials.length > 0 && (
           // Testes grátis ficam fora do total até acabarem; aqui mostra quanto passam a custar e quando.
@@ -74,31 +92,25 @@ export function Dashboard() {
             {plural(trials.length, "+ 1 teste grátis · vira {v} em {d}", "+ {n} testes grátis · o primeiro vira {v} em {d}", { v: brl(myPrice(trials[0])), d: shortDate(parseDate(trials[0].nextDate)) })}
           </button>
         )}
-        {subs.length > 0 ? (
+        {subs.length > 0 && (
           <>
             <div className="pt-3">
               <MarkBars subs={paid} />
             </div>
-            <p className="t-caption pt-3 text-card/70">
-              {plural(paid.length, "1 inscrição ativa", "{n} inscrições ativas")}
-              {state.budget > 0 && level !== "over" && ` · ${t("{v} livres", { v: brl(state.budget - total) })}`}
-            </p>
-            <div className="mt-4 flex gap-2">
-              <button type="button" onClick={() => setSheet(true)} aria-label={t("Ajustar orçamento")} className={pill}>
-                <Pencil size={16} strokeWidth={1.75} aria-hidden="true" />
-                {t("Ajustar")}
-              </button>
-              <button type="button" data-tour="insights" onClick={() => go("/insights")} className={pill}>
-                <ChartPie size={16} strokeWidth={1.75} aria-hidden="true" />
-                {t("Insights")}
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setSheet(true)}
+              aria-haspopup="dialog"
+              aria-label={`${budgetText}. ${t("Ajustar orçamento")}`}
+              className="-mx-2 -mb-2 mt-2 flex min-h-11 cursor-pointer items-center gap-2 rounded-sm px-2 text-left transition-opacity duration-150 active:opacity-60"
+            >
+              {state.budget > 0 && <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${LEVEL_BG[level]}`} />}
+              <span className="t-caption min-w-0 flex-1 text-card/70">{budgetText}</span>
+              <Pencil size={18} strokeWidth={1.75} aria-hidden="true" className="shrink-0" />
+            </button>
           </>
-        ) : (
-          <span className="t-caption text-card/70">{t("nenhuma inscrição ainda")}</span>
         )}
       </div>
-      </Section>
 
       {subs.length === 0 ? (
         <EmptyStart
@@ -106,18 +118,6 @@ export function Dashboard() {
         />
       ) : (
         <>
-          <Section id="semana" title={t("Esta semana")}>
-          <div className="flex gap-3">
-            <StatCard label={t("Próxima")} title={next.name} value={money(myPrice(next))} caption={relative(parseDate(next.nextDate))} />
-            <StatCard
-              label={t("Total")}
-              title={plural(week.length, "1 cobrança", "{n} cobranças")}
-              value={money(weekSum)}
-              caption={week.length ? t("até {d}", { d: shortDate(parseDate(week[week.length - 1].nextDate)) }) : t("nos próximos 7 dias")}
-            />
-          </div>
-          </Section>
-
           <Section
             id="proximas"
             title={t("Próximas cobranças")}
@@ -128,16 +128,24 @@ export function Dashboard() {
             }
           >
           <Card as="div" className="px-4 py-2">
-            {subs.slice(0, 3).map((s) => (
-              <SubscriptionRow
-                key={s.id}
-                logo={getService(s.serviceId)?.logo ?? null}
-                name={s.name}
-                meta={[planName(s), shortDate(parseDate(s.nextDate)), relative(parseDate(s.nextDate))].filter(Boolean).join(" · ")}
-                price={myPrice(s)}
-                badge={trialBadge(s)}
-                onClick={() => go(`/inscricao/${s.id}`)}
-              />
+            {groups.map((g) => (
+              <section key={g.label} aria-labelledby={`prazo-${g.key}`}>
+                <h3 id={`prazo-${g.key}`} className="t-caption flex justify-between pb-1 pt-3 text-text-2">
+                  <span>{g.label}</span>
+                  {g.sum !== null && <span className="tabular-nums">{money(g.sum)}</span>}
+                </h3>
+                {g.subs.map((s) => (
+                  <SubscriptionRow
+                    key={s.id}
+                    logo={getService(s.serviceId)?.logo ?? null}
+                    name={s.name}
+                    meta={[shortDate(parseDate(s.nextDate)), relative(parseDate(s.nextDate))].join(" · ")}
+                    price={myPrice(s)}
+                    badge={trialBadge(s)}
+                    onClick={() => go(`/inscricao/${s.id}`)}
+                  />
+                ))}
+              </section>
             ))}
           </Card>
           </Section>

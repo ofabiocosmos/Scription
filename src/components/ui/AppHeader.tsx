@@ -8,7 +8,8 @@ import { useNotices, useRouter } from "@/lib/store";
 
 /**
  * Header fixo das abas: marca à esquerda, Avisos e Adicionar à direita.
- * Mesmo vidro da barra inferior; o conteúdo passa por trás com desfoque.
+ * Vidro fechado (85% do fundo): o conteúdo passa por trás com desfoque, mas o cartão do total, que é invertido em
+ * relação ao tema, não apaga o logo nem os ícones.
  * Sem suporte a desfoque, ou com "reduzir transparência", fica opaco.
  */
 export function AppHeader() {
@@ -16,7 +17,7 @@ export function AppHeader() {
   const { unread } = useNotices();
   return (
     <header
-      className="pointer-events-auto flex items-center justify-between border-b border-divider/80 bg-app px-4 pb-2 pt-[52px] supports-[backdrop-filter]:bg-card/20 supports-[backdrop-filter]:backdrop-blur-2xl supports-[backdrop-filter]:backdrop-brightness-110 supports-[backdrop-filter]:backdrop-saturate-200 [@media(prefers-reduced-transparency:reduce)]:bg-app [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none"
+      className="pointer-events-auto flex items-center justify-between border-b border-divider/80 bg-app px-4 pb-2 pt-[52px] supports-[backdrop-filter]:bg-app/85 supports-[backdrop-filter]:backdrop-blur-2xl supports-[backdrop-filter]:backdrop-saturate-150 [@media(prefers-reduced-transparency:reduce)]:bg-app [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none"
       style={{ boxShadow: "inset 0 -1px 0 var(--glass-edge)" }}
     >
       <span className="flex items-center gap-2.5 text-text">

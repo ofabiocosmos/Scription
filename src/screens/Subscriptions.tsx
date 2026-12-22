@@ -95,7 +95,7 @@ export function Subscriptions() {
                       <SubscriptionRow
                         logo={getService(s.serviceId)?.logo ?? null}
                         name={s.name}
-                        meta={[planName(s), t(s.category), shortDate(parseDate(s.nextDate)), s.split ? plural(s.split.people.length - 1, "dividido com 1", "dividido com {n}") : null].filter(Boolean).join(" · ")}
+                        meta={[planName(s), shortDate(parseDate(s.nextDate)), s.split ? plural(s.split.people.length - 1, "dividido com 1", "dividido com {n}") : null].filter(Boolean).join(" · ")}
                         price={myPrice(s)}
                         badge={trialBadge(s)}
                         onClick={() => go(`/inscricao/${s.id}`)}

@@ -1,6 +1,5 @@
 "use client";
 
-import { ChevronRight } from "lucide-react";
 import { motion } from "motion/react";
 import { useState } from "react";
 import { Logo } from "@/components/ui/Logo";
@@ -68,16 +67,11 @@ export function News() {
                       <Logo logo={svc?.logo ?? null} name={svc?.name ?? ""} size={40} />
                       <span className="flex min-w-0 flex-1 flex-col">
                         <span className="t-strong text-text">{svc?.name}</span>
-                        <span className="t-caption text-text-2">{t(n.when)}</span>
+                        <span className="t-caption text-text-2">{t(n.when)} · {t(n.tag)}</span>
                       </span>
-                      <span className="t-nav shrink-0 rounded-full bg-subtle px-2 py-0.5 text-text">{t(n.tag)}</span>
                     </span>
                     <span className="t-title-md text-text">{t(n.title)}</span>
                     <span className="t-body text-text-2">{t(n.body)}</span>
-                    <span className="t-strong inline-flex items-center gap-1 text-text">
-                      {t("Ler notícia completa")}
-                      <ChevronRight size={16} strokeWidth={1.75} aria-hidden="true" />
-                    </span>
                   </button>
                 </motion.li>
               );

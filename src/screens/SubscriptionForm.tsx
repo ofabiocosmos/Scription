@@ -258,7 +258,7 @@ export function SubscriptionForm({
         <SettingsRow
           icon={Gift}
           title={t("Teste grátis")}
-          value={trialOn ? t("Não cobra até o fim do teste") : t("Desligado")}
+          value={trialOn ? t("Não cobra até o fim do teste") : undefined}
           trailing={<Toggle checked={trialOn} onChange={setTrialOn} label={t("Teste grátis")} />}
         />
 
@@ -332,14 +332,14 @@ export function SubscriptionForm({
           <SettingsRow
             icon={Bell}
             title={trialOn ? t("Aviso antes do fim do teste") : t("Lembrete de cobrança")}
-            value={reminder ? reminderText(reminderDays) : t("Desligado")}
+            value={reminder ? reminderText(reminderDays) : undefined}
             trailing={<Toggle checked={reminder} onChange={setReminder} label={trialOn ? t("Aviso antes do fim do teste") : t("Lembrete de cobrança")} />}
           />
           {reminder && (
             <>
               <Divider />
               <Stepper
-                label={t("Avisar quantos dias antes")}
+                label={t("Dias antes")}
                 value={reminderDays}
                 min={0}
                 max={30}
@@ -370,7 +370,6 @@ export function SubscriptionForm({
           <SettingsRow
             icon={Users}
             title={t("Dividir o pagamento")}
-            value={t("Para planos compartilhados")}
             trailing={<Toggle checked={splitOn} onChange={setSplitOn} label={t("Dividir o pagamento")} />}
           />
           {splitOn && (
@@ -404,7 +403,6 @@ export function SubscriptionForm({
                       {i === 0 ? (
                         <span className="flex min-w-0 flex-1 flex-col">
                           <span className="t-strong text-text">{t("Você")}</span>
-                          <span className="t-caption text-text-2">{t("Sua parte")}</span>
                         </span>
                       ) : (
                         <input

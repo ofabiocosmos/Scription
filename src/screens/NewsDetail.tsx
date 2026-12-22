@@ -53,9 +53,8 @@ export function NewsDetail({ id }: { id: string }) {
           <Logo logo={svc?.logo ?? null} name={svc?.name ?? ""} size={40} />
           <div className="flex min-w-0 flex-1 flex-col">
             <span className="t-strong text-text">{svc?.name}</span>
-            <span className="t-caption text-text-2">{t(n.when)}</span>
+            <span className="t-caption text-text-2">{t(n.when)} · {t(n.tag)}</span>
           </div>
-          <span className="t-nav shrink-0 rounded-full bg-subtle px-2 py-0.5 text-text">{t(n.tag)}</span>
         </div>
         <h2 className="text-[26px] font-display font-semibold leading-8 tracking-[-0.035em] text-text">{t(n.title)}</h2>
         <p className="text-[17px] font-medium leading-[26px] text-text">{t(n.body)}</p>

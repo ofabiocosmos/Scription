@@ -49,7 +49,6 @@ export function Settings() {
           <SettingsRow
             icon={Bell}
             title={t("Lembretes de cobrança")}
-            value={state.reminders ? t("Quantos dias antes: em cada inscrição") : t("Desligados")}
             trailing={<Toggle checked={state.reminders} onChange={(on) => dispatch({ type: "reminders", on })} label={t("Lembretes de cobrança")} />}
           />
           <Divider />
@@ -61,21 +60,18 @@ export function Settings() {
           <SettingsRow
             icon={TrendingUp}
             title={t("Mudança de preço")}
-            value={t("Quando o valor mudar")}
             trailing={<Toggle checked={state.alerts.price} onChange={alert("price")} label={t("Avisos de mudança de preço")} />}
           />
           <Divider />
           <SettingsRow
             icon={Tag}
             title={t("Mudança no plano")}
-            value={t("Quando o plano mudar")}
             trailing={<Toggle checked={state.alerts.plan} onChange={alert("plan")} label={t("Avisos de mudança no plano")} />}
           />
           <Divider />
           <SettingsRow
             icon={Newspaper}
             title={t("Notícias dos seus serviços")}
-            value={t("Na aba Novidades")}
             trailing={<Toggle checked={state.alerts.news} onChange={alert("news")} label={t("Notícias dos seus serviços")} />}
           />
         </Card>
@@ -83,7 +79,7 @@ export function Settings() {
 
         <Card className="mt-1 flex flex-col gap-3 p-4">
           <div className="flex items-center gap-3">
-            <span aria-hidden="true" className="flex size-10 items-center justify-center rounded-sm bg-subtle text-text">
+            <span aria-hidden="true" className="flex size-6 items-center justify-center text-text">
               <Moon size={24} strokeWidth={1.75} />
             </span>
             <span className="t-strong text-text">{t("Tema")}</span>

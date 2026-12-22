@@ -79,17 +79,6 @@ export function BudgetBar({ used, budget }: { used: number; budget: number }) {
   );
 }
 
-export function StatCard({ label, title, value, caption }: { label: string; title: string; value: string; caption: string }) {
-  return (
-    <div className="flex flex-1 flex-col gap-1 rounded-lg border border-border-card bg-card p-4 shadow-card">
-      <span className="t-caps text-text-2">{label}</span>
-      <span className="t-strong text-text">{title}</span>
-      <span className="t-number-lg text-text">{value}</span>
-      <span className="t-caption text-text-2">{caption}</span>
-    </div>
-  );
-}
-
 export function PlanOption({ name, price, isCurrent, delta }: { name: string; price: number; isCurrent: boolean; delta: number }) {
   return (
     <li
@@ -129,17 +118,17 @@ export function SettingsRow({
 }: {
   icon: LucideIcon;
   title: string;
-  value: string;
+  value?: string;
   trailing?: React.ReactNode;
 }) {
   return (
     <div className="flex min-h-16 items-center gap-3 py-3">
-      <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-sm bg-subtle text-text">
+      <span aria-hidden="true" className="flex size-6 shrink-0 items-center justify-center text-text">
         <Icon size={24} strokeWidth={1.75} />
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="t-strong text-text">{title}</span>
-        <span className="t-caption text-text-2">{value}</span>
+        {value && <span className="t-caption text-text-2">{value}</span>}
       </span>
       {trailing}
     </div>

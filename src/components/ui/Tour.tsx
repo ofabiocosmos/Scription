@@ -18,30 +18,14 @@ const STEPS = [
     body: "Escolha o app na lista ou envie prints.",
   },
   {
-    target: "insights",
-    title: "Entenda seus gastos",
-    body: "Projeções, distribuição e onde dá para economizar.",
-  },
-  {
     target: "nav-inscricoes",
     title: "Tudo das suas inscrições",
     body: "Deslize uma linha para excluir. Toque para editar.",
   },
 ];
 
-/*
- * Tour com o Painel vazio (o protótipo começa sem inscrições): sem o passo dos Insights, que só aparecem quando há
- * algo para analisar, e o total explicado como o lugar onde o mês vai aparecer.
- */
-const EMPTY_STEPS = [
-  {
-    target: "total",
-    title: "Seu mês num número",
-    body: "O total do mês aparece aqui.",
-  },
-  STEPS[1],
-  STEPS[3],
-];
+// Painel vazio: o total é explicado como o lugar onde o mês vai aparecer (os Insights ainda não têm o que mostrar).
+const EMPTY_STEPS = [{ ...STEPS[0], body: "O total do mês aparece aqui." }, ...STEPS.slice(1)];
 
 type Box = { x: number; y: number; w: number; h: number; r: number };
 const PAD = 6;
@@ -73,7 +57,7 @@ export function Tour({ step }: { step: number }) {
       const rr = root.getBoundingClientRect();
       const scale = rr.width / root.offsetWidth || 1; // a moldura do celular pode estar reduzida
       const r = el.getBoundingClientRect();
-      const radius = parseFloat(getComputedStyle(el).borderRadius) || 16;
+      const radius = Math.min(parseFloat(getComputedStyle(el).borderRadius) || 16, r.height / scale / 2);
       return {
         x: (r.left - rr.left) / scale - PAD,
         y: (r.top - rr.top) / scale - PAD,

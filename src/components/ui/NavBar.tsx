@@ -12,44 +12,48 @@ const ITEMS = [
   { path: "/ajustes", label: "Ajustes", icon: SlidersHorizontal },
 ];
 
-/** Barra flutuante: ícone + texto em todos os itens; na tela atual o ícone ganha um bloco preenchido (tinta invertida), o nome fica em negrito e o link tem aria-current. */
+const SLOT = 48; // alvo de toque
+const GAP = 6;
+
+/**
+ * Pílula curta: só ícones, no centro, com um círculo cheio que desliza até a tela atual. Os nomes ficam no aria-label
+ * (leitores de tela) e no title (mouse). O fundo suave atrás dela apaga a lista antes de chegar aos ícones.
+ */
 export function NavBar({ active }: { active: string }) {
   const { go } = useRouter();
+  const current = ITEMS.findIndex((i) => i.path === active);
   return (
-    <nav
-      aria-label={t("Principal")}
-      // Vidro total (Glass do Figma): fundo quase transparente, desfoque forte, refração imitada com saturação
-      // e brilho, e borda de luz. Sem suporte a desfoque, ou com "reduzir transparência", fica opaco.
-      className="pointer-events-auto mx-4 mb-4 flex h-20 items-center justify-between rounded-xl border border-[var(--glass-edge)] bg-card px-1 py-2 supports-[backdrop-filter]:bg-card/20 supports-[backdrop-filter]:backdrop-blur-2xl supports-[backdrop-filter]:backdrop-brightness-110 supports-[backdrop-filter]:backdrop-saturate-200 [@media(prefers-reduced-transparency:reduce)]:bg-card [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none"
-      style={{
-        boxShadow:
-          "inset 0 1px 0 var(--glass-edge), inset 0 -1px 0 rgb(255 255 255 / 0.1), inset 1px 0 0 rgb(255 255 255 / 0.12), inset -1px 0 0 rgb(255 255 255 / 0.12), var(--shadow-card)",
-      }}
-    >
-      {ITEMS.map(({ path, label, icon: Icon }) => {
-        const on = path === active;
-        return (
-          <a
-            key={path}
-            href={`#${path}`}
-            aria-current={on ? "page" : undefined}
-            data-tour={path === "/inscricoes" ? "nav-inscricoes" : undefined}
-            onClick={(e) => {
-              e.preventDefault();
-              go(path, "tab");
-            }}
-            className="relative flex h-16 flex-1 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg"
-          >
-            <span
-              aria-hidden="true"
-              className={`flex h-8 w-[52px] items-center justify-center rounded-full transition-colors duration-200 ${on ? "bg-text text-card" : "text-text-2"}`}
+    <div className="relative flex justify-center pb-6">
+      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-app from-55% to-transparent" />
+      <nav aria-label={t("Principal")} className="pointer-events-auto relative flex rounded-full bg-card p-1.5 shadow-card" style={{ gap: GAP }}>
+        {/* Tempo e curva de https://microinteractions.dev/tab-indicator/: trocar no meio do caminho vira dali mesmo. */}
+        <span
+          aria-hidden="true"
+          className="absolute left-1.5 top-1.5 rounded-full bg-text transition-transform duration-[250ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+          style={{ width: SLOT, height: SLOT, transform: `translateX(${current * (SLOT + GAP)}px)` }}
+        />
+        {ITEMS.map(({ path, label, icon: Icon }, i) => {
+          const on = i === current;
+          return (
+            <a
+              key={path}
+              href={`#${path}`}
+              aria-label={t(label)}
+              title={t(label)}
+              aria-current={on ? "page" : undefined}
+              data-tour={path === "/inscricoes" ? "nav-inscricoes" : undefined}
+              onClick={(e) => {
+                e.preventDefault();
+                go(path, "tab");
+              }}
+              className={`relative flex cursor-pointer items-center justify-center rounded-full transition-colors duration-150 active:opacity-60 ${on ? "text-card" : "text-text-2"}`}
+              style={{ width: SLOT, height: SLOT }}
             >
-              <Icon size={22} strokeWidth={on ? 2 : 1.75} />
-            </span>
-            <span className={`t-nav ${on ? "font-semibold text-text" : "text-text-2"}`}>{t(label)}</span>
-          </a>
-        );
-      })}
-    </nav>
+              <Icon size={22} strokeWidth={on ? 2 : 1.75} aria-hidden="true" />
+            </a>
+          );
+        })}
+      </nav>
+    </div>
   );
 }

@@ -35,7 +35,7 @@ export function Toast({
 
   const host = typeof document !== "undefined" ? document.getElementById("lure-overlay") : null;
   const toast = (
-    <div className="pointer-events-none absolute inset-x-4 bottom-[112px] flex justify-center">
+    <div className="pointer-events-none absolute inset-x-4 bottom-24 flex justify-center">
       <motion.div
         role="status"
         className="pointer-events-auto flex h-11 min-w-0 items-center gap-2.5 rounded-full bg-text pl-4 pr-1 text-app shadow-[0_6px_20px_rgb(0_0_0/0.18)]"
