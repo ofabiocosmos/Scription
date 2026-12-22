@@ -327,6 +327,8 @@ export const DICT: Record<string, Entry> = {
   "Encontrados nos prints": e("Found in screenshots", "Encontrados en las capturas"),
   "Mande prints da fatura do cartão, do extrato ou da lista de assinaturas da loja de apps.": e("Send screenshots of your card bill, statement or the app store's subscription list.", "Envía capturas de la factura de la tarjeta, del extracto o de la lista de suscripciones de la tienda de apps."),
   "Prints escolhidos": e("Selected screenshots", "Capturas elegidas"),
+  "Depois": e("After", "Después"),
+  "Dia do mês": e("Day of the month", "Día del mes"),
   "Até {n}": e("Up to {n}", "Hasta {n}"),
   "Print {n}": e("Screenshot {n}", "Captura {n}"),
   "Remover print {n}": e("Remove screenshot {n}", "Quitar captura {n}"),
