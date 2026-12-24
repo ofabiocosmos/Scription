@@ -29,12 +29,15 @@ export function DeviceFrame({ children }: { children: React.ReactNode }) {
       style={{ "--s": scale } as React.CSSProperties}
     >
       <div className="h-full w-full md:h-[calc(898px*var(--s))] md:w-[calc(426px*var(--s))]">
-        <div className="h-full w-full md:h-[898px] md:w-[426px] md:origin-top-left md:scale-(--s) md:rounded-[60px] md:bg-[#0f0f0f] md:p-3 md:shadow-[0_30px_80px_rgba(0,0,0,0.22)]">
+        <div className="relative h-full w-full md:h-[898px] md:w-[426px] md:origin-top-left md:scale-(--s) md:rounded-[60px] md:bg-[#0f0f0f] md:p-3 md:shadow-[0_30px_80px_rgba(0,0,0,0.22)]">
           <div className="relative h-full w-full overflow-hidden md:rounded-[48px]">
             <TapArea>{children}</TapArea>
             <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-3 z-50 hidden h-[30px] w-[110px] -translate-x-1/2 rounded-full bg-black md:block" />
             <div aria-hidden="true" className="pointer-events-none absolute bottom-2 left-1/2 z-50 hidden h-[5px] w-[134px] -translate-x-1/2 rounded-full bg-black/25 md:block" />
           </div>
+          {/* A moldura encolhe para caber na janela, e a borda da tela cai no meio de um pixel: o fundo claro aparecia ali
+              como uma linha. Este aro, da cor da moldura, cobre a emenda (2px para dentro e 2px para fora). */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-[10px] z-[70] hidden rounded-[50px] border-4 border-[#0f0f0f] md:block" />
         </div>
       </div>
     </div>
