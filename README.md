@@ -6,7 +6,7 @@ App para acompanhar assinaturas de streaming, música, IA, academia e outros ser
 
 **[Abrir o protótipo](https://scription.vercel.app)** · [Arquitetura](docs/ARQUITETURA.md) · [Design](docs/DESIGN.md) · [Versões](CHANGELOG.md)
 
-É um protótipo navegável, feito para celular. No computador, ele aparece dentro de uma moldura de telefone.
+É um protótipo navegável, feito para celular. No computador, ele aparece dentro de um iPhone 16 Pro desenhado em código.
 
 ## Telas
 

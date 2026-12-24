@@ -8,7 +8,7 @@ O Scription é uma página só, que roda no navegador. Não há servidor, banco 
 src/
   app/                      página, fontes e tokens de cor e texto (globals.css)
   components/
-    presentation/           moldura de celular no computador
+    presentation/           iPhone 16 Pro em volta do app no computador
     ui/                     componentes: botões, campos, régua, folhas, avisos
   lib/
     data.ts                 catálogo, tipos, datas e contas

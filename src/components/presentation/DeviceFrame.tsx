@@ -5,12 +5,12 @@ import { useEffect, useRef, useState } from "react";
 
 const W = 402;
 const H = 874;
-const PAD = 12;
+const PAD = 15;
 
 /**
  * Camada de apresentação (separada do app). Um único app montado:
  * - celular (<768px): tela cheia, sem moldura;
- * - tablet/desktop: moldura de celular centralizada, escalada para caber, com cursor de toque.
+ * - tablet/desktop: iPhone 16 Pro desenhado em código, centralizado e escalado para caber, com cursor de toque.
  */
 export function DeviceFrame({ children }: { children: React.ReactNode }) {
   const [scale, setScale] = useState(1);
@@ -26,20 +26,53 @@ export function DeviceFrame({ children }: { children: React.ReactNode }) {
   return (
     <div
       className="h-dvh w-full bg-[#d4d4d4] md:flex md:items-center md:justify-center"
-      style={{ "--s": scale } as React.CSSProperties}
+      style={{ "--s": scale, "--ti-light": "#8a8783", "--ti": "#5c5a57", "--ti-dark": "#3a3937" } as React.CSSProperties}
     >
-      <div className="h-full w-full md:h-[calc(898px*var(--s))] md:w-[calc(426px*var(--s))]">
-        <div className="relative h-full w-full md:h-[898px] md:w-[426px] md:origin-top-left md:scale-(--s) md:rounded-[60px] md:bg-[#0f0f0f] md:p-3 md:shadow-[0_30px_80px_rgba(0,0,0,0.22)]">
-          <div className="relative h-full w-full overflow-hidden md:rounded-[48px]">
+      <div className="h-full w-full md:h-[calc(904px*var(--s))] md:w-[calc(432px*var(--s))]">
+        <div className="relative h-full w-full md:h-[904px] md:w-[432px] md:origin-top-left md:scale-(--s) md:p-[15px]">
+          <Body />
+          <div className="relative h-full w-full overflow-hidden md:rounded-[62px]">
             <TapArea>{children}</TapArea>
-            <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-3 z-50 hidden h-[30px] w-[110px] -translate-x-1/2 rounded-full bg-black md:block" />
+            {/* Dynamic Island, com a lente da câmera à direita */}
+            <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[14px] z-50 hidden h-[37px] w-[126px] -translate-x-1/2 rounded-full bg-black md:block">
+              <span className="absolute right-[12px] top-1/2 size-[13px] -translate-y-1/2 rounded-full bg-[radial-gradient(circle_at_40%_35%,#26304a_0,#10131c_45%,#08090c_100%)]" />
+            </div>
             <div aria-hidden="true" className="pointer-events-none absolute bottom-2 left-1/2 z-50 hidden h-[5px] w-[134px] -translate-x-1/2 rounded-full bg-black/25 md:block" />
           </div>
           {/* A moldura encolhe para caber na janela, e a borda da tela cai no meio de um pixel: o fundo claro aparecia ali
-              como uma linha. Este aro, da cor da moldura, cobre a emenda (2px para dentro e 2px para fora). */}
-          <div aria-hidden="true" className="pointer-events-none absolute inset-[10px] z-[70] hidden rounded-[50px] border-4 border-[#0f0f0f] md:block" />
+              como uma linha. Este aro, da cor da borda preta, cobre a emenda (2px para dentro e 2px para fora). */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-[13px] z-[70] hidden rounded-[64px] border-4 border-[#050505] md:block" />
         </div>
       </div>
+    </div>
+  );
+}
+
+// Botões do iPhone 16 Pro: lado, distância do topo e altura. O controle da câmera (o último) é rente ao aro.
+const BUTTONS = [
+  { side: "left", top: 172, height: 34 }, // Ação
+  { side: "left", top: 236, height: 64 }, // volume +
+  { side: "left", top: 316, height: 64 }, // volume −
+  { side: "right", top: 272, height: 104 }, // lateral
+  { side: "right", top: 586, height: 68, flush: true }, // controle da câmera
+] as const;
+
+/** Corpo do iPhone 16 Pro (432×904 para a tela de 402×874): aro de titânio, borda preta, botões e linhas das antenas. */
+function Body() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden md:block">
+      {BUTTONS.map((b) => (
+        <span
+          key={b.side + b.top}
+          className={`absolute w-[6px] bg-[linear-gradient(to_bottom,var(--ti-dark),var(--ti)_8%,var(--ti)_92%,var(--ti-dark))] ${b.side === "left" ? "rounded-l-[2px]" : "rounded-r-[2px]"}`}
+          style={{ [b.side]: "flush" in b ? -1 : -3, top: b.top, height: b.height }}
+        />
+      ))}
+      <div className="absolute inset-0 rounded-[77px] bg-[linear-gradient(100deg,var(--ti-light),var(--ti)_12%,var(--ti-dark)_50%,var(--ti)_88%,var(--ti-light))] shadow-[0_30px_80px_rgba(0,0,0,0.22),inset_0_0_0_1px_var(--ti-dark),inset_0_0_2px_1.5px_var(--ti-light)]" />
+      {["left-0 top-[96px]", "right-0 top-[96px]", "bottom-[96px] left-0", "bottom-[96px] right-0"].map((at) => (
+        <span key={at} className={`absolute h-[5px] w-[5px] bg-(--ti-dark) ${at}`} />
+      ))}
+      <div className="absolute inset-[5px] rounded-[72px] bg-[#050505]" />
     </div>
   );
 }
