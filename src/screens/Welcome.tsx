@@ -329,7 +329,13 @@ const LOGIN_ROWS = (() => {
 
 function LoginArt() {
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+    // Os logos ficam a 14% sobre o fundo escuro, e a máscara os apaga atrás dos botões. Uma camada escura por cima de
+    // logos claros daria o mesmo visual, mas o branco deles vazaria na borda da moldura.
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 overflow-hidden opacity-[0.14]"
+      style={{ maskImage: "linear-gradient(to top, transparent 162px, #000 250px)" }}
+    >
       <div className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 rotate-[14deg] flex-col gap-5">
         {LOGIN_ROWS.map((row, r) => {
           // A fileira vai e vem por um "período" (a largura de uma volta dela: 5 logos × 144px = 720, ou 576 na do meio).
@@ -368,8 +374,6 @@ function LoginArt() {
           );
         })}
       </div>
-      <div className="absolute inset-0 bg-[#161616]/[0.86]" />
-      <div className="absolute inset-x-0 bottom-0 h-[250px]" style={{ background: "linear-gradient(to bottom, transparent, #161616 35%)" }} />
     </div>
   );
 }

@@ -148,10 +148,15 @@ function Shell() {
     } catch {}
   }, [state.prefsReady, state.budget, state.pending, state.reminderDays]);
 
+  // Na moldura do computador a borda da tela cai no meio de um pixel, e o navegador mistura nela a cor de trás. Por isso
+  // o fundo é escuro na abertura e no primeiro acesso, e as telas ficam escondidas enquanto a abertura as cobre.
+  const covered = cover !== "hide";
+  const darkBehind = covered || path === "/";
+
   return (
-    <div data-app-root data-theme={state.theme} className="relative h-full w-full overflow-hidden bg-app text-text transition-colors duration-300">
+    <div data-app-root data-theme={state.theme} className={`relative h-full w-full overflow-hidden text-text transition-colors duration-300 ${darkBehind ? "bg-brand" : "bg-app"}`}>
       {/* Trocar o idioma remonta as telas, para todos os textos saírem no idioma novo. */}
-      <div key={state.lang} className="contents">
+      <div key={state.lang} className={covered ? "invisible contents" : "contents"}>
       <AnimatePresence initial={false} mode="wait" custom={dir}>
         <motion.div key={path} className="absolute inset-0" custom={dir} variants={variants} initial="enter" animate="center" exit="exit">
           {resolve(path)}

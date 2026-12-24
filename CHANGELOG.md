@@ -4,6 +4,7 @@ Da mais nova para a mais antiga.
 
 ## 24/12/2026
 
+- **v1.42** Bordas do primeiro acesso e do login sem a linha clara
 - **v1.41** Endereço com "?inicio" recomeça o app do zero
 
 ## 22/12/2026
