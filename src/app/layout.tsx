@@ -20,6 +20,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="pt-BR" className={`${geom.variable} ${inter.variable} h-full`}>
+      <head>
+        {/* Endereço com "?inicio": apaga os dados do app neste navegador antes de ele abrir, para ver o primeiro acesso. */}
+        <script dangerouslySetInnerHTML={{ __html: `try{if(new URLSearchParams(location.search).has("inicio"))Object.keys(localStorage).filter(k=>k.startsWith("scription:")).forEach(k=>localStorage.removeItem(k))}catch(e){}` }} />
+      </head>
       <body className="h-full">{children}</body>
     </html>
   );

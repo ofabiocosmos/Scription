@@ -2,6 +2,10 @@
 
 Da mais nova para a mais antiga.
 
+## 24/12/2026
+
+- **v1.41** Endereço com "?inicio" recomeça o app do zero
+
 ## 22/12/2026
 
 - **v1.40** Campo de data no idioma do app
