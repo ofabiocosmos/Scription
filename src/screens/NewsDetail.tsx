@@ -73,7 +73,7 @@ export function NewsDetail({ id }: { id: string }) {
           href={n.source.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="t-strong mt-2 inline-flex h-12 items-center justify-center gap-2 rounded-[14px] text-text transition-transform duration-150 active:scale-[0.97] motion-reduce:active:scale-100"
+          className="t-strong mt-2 inline-flex h-12 items-center justify-center gap-2 rounded-control text-text transition-transform duration-150 active:scale-[0.97] motion-reduce:active:scale-100"
         >
           {t("Abrir a fonte")}
           <ExternalLink size={16} strokeWidth={1.75} aria-hidden="true" />

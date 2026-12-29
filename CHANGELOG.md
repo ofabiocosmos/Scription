@@ -2,6 +2,10 @@
 
 Da mais nova para a mais antiga.
 
+## 29/12/2026
+
+- **v1.45** Tokens para cantos de botões e campos, cores do primeiro acesso e texto dos campos
+
 ## 24/12/2026
 
 - **v1.44** Moldura do iPhone 16 Pro em titânio preto no computador

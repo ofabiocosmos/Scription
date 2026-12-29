@@ -35,7 +35,7 @@ export function Catalog() {
     <Screen label={t("Escolher serviço")} withNav>
       <TopBar left={<IconButton icon={X} label={t("Fechar")} variant="ghost" onClick={() => back("/painel")} />} title={t("Escolher serviço")} />
 
-      <div className="field flex h-12 items-center gap-3 rounded-[14px] border border-divider bg-card px-4">
+      <div className="field flex h-12 items-center gap-3 rounded-control border border-divider bg-card px-4">
         <Search size={20} strokeWidth={1.75} aria-hidden="true" className="shrink-0 text-text-2" />
         <label htmlFor={searchId} className="sr-only">
           {t("Buscar serviço")}
@@ -47,7 +47,7 @@ export function Catalog() {
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t("Buscar serviço")}
           autoComplete="off"
-          className="t-body min-w-0 flex-1 bg-transparent text-[16px] text-text outline-none placeholder:text-text-2"
+          className="t-field min-w-0 flex-1 bg-transparent text-text outline-none placeholder:text-text-2"
         />
       </div>
 

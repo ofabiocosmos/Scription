@@ -32,6 +32,22 @@
   color-scheme: light;
 }
 
+/* Primeiro acesso: cores fixas, iguais nos dois temas do app. Cada passo escolhe fundo escuro ou claro. */
+:root {
+  --start-dark: #161616; /* fundo escuro; texto e botão no claro */
+  --start-light: #fafafa; /* fundo claro; texto e botão no escuro */
+  --start-on-dark: #ffffff; /* texto do botão escuro */
+  --start-muted-dark: #a3a3a3; /* texto de apoio no escuro */
+  --start-muted-light: #666666; /* texto de apoio no claro */
+  --start-line: #e2e2e2; /* linha entre os idiomas */
+  --start-surface: #2e2e2e; /* bloco e opção não escolhida no escuro */
+  --start-surface-text: #c4c4c4; /* texto de apoio em cima de surface */
+  --start-button: #262626; /* segundo botão do login */
+  --start-rule: #3a3a3a; /* traço embaixo do nome no login */
+  --start-mark: #8a8a8a; /* contorno do idioma não escolhido e traço maior da régua */
+  --start-mark-soft: #555555; /* traço menor da régua */
+}
+
 [data-theme="dark"] {
   --app: #111111;
   --card: #1c1c1c;
@@ -87,7 +103,16 @@
   --color-scrim: var(--scrim);
   --color-brand: var(--brand);
   --color-on-brand: var(--on-brand);
+  --color-start-dark: var(--start-dark);
+  --color-start-light: var(--start-light);
+  --color-start-surface: var(--start-surface);
+  --color-start-surface-text: var(--start-surface-text);
+  --color-start-button: var(--start-button);
+  --color-start-rule: var(--start-rule);
+  --color-start-mark: var(--start-mark);
+  --color-start-mark-soft: var(--start-mark-soft);
   --radius-sm: 12px;
+  --radius-control: 14px; /* botões e campos de 48px */
   --radius-md: 16px;
   --radius-lg: 24px;
   --radius-xl: 28px;
@@ -126,6 +151,13 @@
 }
 @utility t-body {
   font-size: 15px; line-height: 22px; font-weight: 400;
+}
+/* Texto dentro dos campos: 16px, para o iPhone não dar zoom ao tocar. */
+@utility t-field {
+  font-size: 16px; line-height: 22px; font-weight: 400;
+}
+@utility t-field-number {
+  font-size: 16px; line-height: 20px; font-weight: 500; font-variant-numeric: tabular-nums;
 }
 @utility t-caption {
   font-size: 13px; line-height: 18px; font-weight: 400;

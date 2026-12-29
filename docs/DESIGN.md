@@ -20,12 +20,20 @@ A paleta é a Grafite: tons de cinza, com cor só nos logos, nos gráficos e nos
 | Perto do limite | `--status-warn` | `#ffcc00` | `#ffd60a` |
 | Acima do limite | `--status-over` | `#ff3b30` | `#ff453a` |
 
+O primeiro acesso tem cores próprias, iguais nos dois temas: são os tokens que começam com `--start-`.
+
 Todos os tokens estão em [`globals.css`](../src/app/globals.css).
 
 ## Letras
 
 - **Geom**, de 20 px para cima: títulos e números grandes.
 - **Inter**, abaixo de 20 px: listas, legendas, campos e botões.
+
+O texto dentro dos campos usa `t-field` (16 px), para o iPhone não dar zoom ao tocar. Valores em campos usam `t-field-number`.
+
+## Cantos
+
+Botões e campos de 48 px usam `rounded-control` (14 px). Cartões usam `rounded-xl` (28 px).
 
 ## A régua do mês
 

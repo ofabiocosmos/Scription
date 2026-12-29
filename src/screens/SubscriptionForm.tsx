@@ -412,7 +412,7 @@ export function SubscriptionForm({
                           placeholder={t("Nome")}
                           value={p.name}
                           onChange={(e) => updatePerson(i, { name: e.target.value })}
-                          className="field t-body h-11 min-w-0 flex-1 rounded-sm border border-divider bg-card px-3 text-[16px] text-text outline-none placeholder:text-text-2"
+                          className="field t-field h-11 min-w-0 flex-1 rounded-sm border border-divider bg-card px-3 text-text outline-none placeholder:text-text-2"
                         />
                       )}
                       {splitMode === "igual" ? (
@@ -427,7 +427,7 @@ export function SubscriptionForm({
                             const v = maskMoney(e.target.value);
                             if (v !== null) updatePerson(i, { draft: v });
                           }}
-                          className="field t-number h-11 w-20 rounded-sm border border-divider bg-card px-2 text-right text-[16px] text-text outline-none"
+                          className="field t-field-number h-11 w-20 rounded-sm border border-divider bg-card px-2 text-right text-text outline-none"
                         />
                       )}
                       {i === 0 ? (

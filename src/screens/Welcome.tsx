@@ -20,8 +20,8 @@ type Tone = "dark" | "light";
 
 /* Cores fixas do onboarding: cada passo tem o seu fundo, independente do tema do app. */
 const TONE = {
-  dark: { bg: "#161616", ink: "#fafafa", muted: "#a3a3a3", line: "#2e2e2e", ctaBg: "#fafafa", ctaInk: "#161616" },
-  light: { bg: "#fafafa", ink: "#161616", muted: "#666666", line: "#e2e2e2", ctaBg: "#161616", ctaInk: "#ffffff" },
+  dark: { bg: "var(--start-dark)", ink: "var(--start-light)", muted: "var(--start-muted-dark)", line: "var(--start-surface)", ctaBg: "var(--start-light)", ctaInk: "var(--start-dark)" },
+  light: { bg: "var(--start-light)", ink: "var(--start-dark)", muted: "var(--start-muted-light)", line: "var(--start-line)", ctaBg: "var(--start-dark)", ctaInk: "var(--start-on-dark)" },
 } as const;
 
 /** Login simulado: o protótipo não fala com Apple nem Google. */
@@ -121,7 +121,7 @@ export function Welcome() {
                       <span
                         aria-hidden="true"
                         className="size-5 rounded-full border-2 transition-colors"
-                        style={on ? { background: c.ink, borderColor: c.ink } : { borderColor: "#8a8a8a" }}
+                        style={on ? { background: c.ink, borderColor: c.ink } : { borderColor: "var(--start-mark)" }}
                       />
                     </button>
                   );
@@ -190,11 +190,11 @@ export function Welcome() {
                           <Logo logo={svc.logo} name={svc.name} size={64} />
                           <span
                             aria-hidden="true"
-                            className={`absolute -inset-[5px] rounded-[20px] border-[2.5px] border-[#fafafa] transition-opacity duration-150 ${on ? "opacity-100" : "opacity-0"}`}
+                            className={`absolute -inset-[5px] rounded-[20px] border-[2.5px] border-start-light transition-opacity duration-150 ${on ? "opacity-100" : "opacity-0"}`}
                           />
                           <span
                             aria-hidden="true"
-                            className={`absolute -right-2.5 -top-2.5 flex size-[26px] items-center justify-center rounded-full bg-[#fafafa] text-[#161616] transition duration-150 ${on ? "scale-100 opacity-100" : "scale-75 opacity-0"}`}
+                            className={`absolute -right-2.5 -top-2.5 flex size-[26px] items-center justify-center rounded-full bg-start-light text-start-dark transition duration-150 ${on ? "scale-100 opacity-100" : "scale-75 opacity-0"}`}
                           >
                             <Check size={14} strokeWidth={3.5} />
                           </span>
@@ -240,7 +240,7 @@ export function Welcome() {
                       type="button"
                       aria-pressed={days === d}
                       onClick={() => setDays(d)}
-                      className={`h-12 cursor-pointer rounded-[16px] text-[15px] font-semibold transition-colors ${days === d ? "bg-[#fafafa] text-[#161616]" : "bg-[#2e2e2e] text-[#fafafa]"}`}
+                      className={`h-12 cursor-pointer rounded-[16px] text-[15px] font-semibold transition-colors ${days === d ? "bg-start-light text-start-dark" : "bg-start-surface text-start-light"}`}
                     >
                       {d === 0 ? t("No dia") : plural(d, "1 dia", "{n} dias")}
                     </button>
@@ -263,28 +263,28 @@ export function Welcome() {
             <>
               <LoginArt />
               <div className="relative flex flex-col items-center pt-[128px] text-center">
-                <span aria-hidden="true" className="flex size-[120px] items-center justify-center rounded-[30px] bg-[#fafafa] text-[#161616]">
+                <span aria-hidden="true" className="flex size-[120px] items-center justify-center rounded-[30px] bg-start-light text-start-dark">
                   <Mark size={84} />
                 </span>
                 <span aria-hidden="true" className="pt-6 text-[48px] font-display font-black leading-none tracking-[-0.045em]">
                   Scription
                 </span>
-                <span aria-hidden="true" className="mt-6 block h-px w-16 bg-[#3a3a3a]" />
+                <span aria-hidden="true" className="mt-6 block h-px w-16 bg-start-rule" />
                 <h1 tabIndex={-1} className="pt-5 text-[22px] font-display font-semibold leading-7 outline-none">
                   {t("Entre para começar")}
                 </h1>
               </div>
               <Spacer />
               <div className="relative flex flex-col gap-2">
-                <button type="button" onClick={() => login(DEMO.apple)} className={`${ctaBase} justify-center bg-[#fafafa] text-[#161616]`}>
+                <button type="button" onClick={() => login(DEMO.apple)} className={`${ctaBase} justify-center bg-start-light text-start-dark`}>
                   <AppleIcon />
                   {t("Continuar com Apple")}
                 </button>
-                <button type="button" onClick={() => login(DEMO.google)} className={`${ctaBase} justify-center bg-[#262626] text-[#fafafa]`}>
+                <button type="button" onClick={() => login(DEMO.google)} className={`${ctaBase} justify-center bg-start-button text-start-light`}>
                   <GoogleIcon />
                   {t("Continuar com Google")}
                 </button>
-                <button type="button" onClick={() => to("email")} className="h-12 cursor-pointer rounded-[14px] text-[16px] font-semibold text-[#fafafa]">
+                <button type="button" onClick={() => to("email")} className="h-12 cursor-pointer rounded-control text-[16px] font-semibold text-start-light">
                   {t("Continuar com e-mail")}
                 </button>
               </div>
@@ -379,7 +379,7 @@ function LoginArt() {
 }
 
 const ctaBase =
-  "inline-flex h-12 w-full cursor-pointer items-center gap-2 rounded-[14px] px-5 text-[16px] font-semibold transition-transform duration-150 active:scale-[0.98] motion-reduce:active:scale-100";
+  "inline-flex h-12 w-full cursor-pointer items-center gap-2 rounded-control px-5 text-[16px] font-semibold transition-transform duration-150 active:scale-[0.98] motion-reduce:active:scale-100";
 
 function Title({ children }: { children: React.ReactNode }) {
   return (
@@ -424,8 +424,8 @@ function Question({ children }: { children: React.ReactNode }) {
 /** Botão das três perguntas: fica preso embaixo, para não sumir em telas baixas. */
 function Next({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
   return (
-    <div className="sticky bottom-0 -mx-4 -mb-[34px] bg-[#161616] px-4 pb-[34px] pt-3">
-      <button type="button" onClick={onClick} className={`${ctaBase} justify-center bg-[#fafafa] text-[#161616]`}>
+    <div className="sticky bottom-0 -mx-4 -mb-[34px] bg-start-dark px-4 pb-[34px] pt-3">
+      <button type="button" onClick={onClick} className={`${ctaBase} justify-center bg-start-light text-start-dark`}>
         {children}
       </button>
     </div>
@@ -438,11 +438,11 @@ function ReminderExample({ serviceId, days }: { serviceId?: string; days: number
   if (!svc) return null;
   const when = days === 0 ? t("hoje") : days === 1 ? t("amanhã") : t("em {n} dias", { n: days });
   return (
-    <div className="mt-10 flex min-h-[84px] items-center gap-4 rounded-[22px] bg-[#2e2e2e] p-4" aria-live="polite">
+    <div className="mt-10 flex min-h-[84px] items-center gap-4 rounded-[22px] bg-start-surface p-4" aria-live="polite">
       <Logo logo={svc.logo} name={svc.name} size={40} />
       <span className="flex min-w-0 flex-col">
         <span className="text-[16px] font-semibold leading-[22px]">{t("{name} cobra {when}", { name: svc.name, when })}</span>
-        <span className="text-[13px] leading-[18px] text-[#c4c4c4]">{t("Vale para todos. Dá para mudar depois.")}</span>
+        <span className="text-[13px] leading-[18px] text-start-surface-text">{t("Vale para todos. Dá para mudar depois.")}</span>
       </span>
     </div>
   );

@@ -50,7 +50,7 @@ export function BudgetRuler({ value, onChange }: { value: number; onChange: (v: 
           const d = e.target.value.replace(/\D/g, "").replace(/^0+/, "");
           if (d.length <= 5) set(Number(d || 0));
         }}
-        className="h-[104px] w-full cursor-text rounded-[14px] bg-transparent text-center font-display font-bold tracking-[-0.03em] tabular-nums text-[#fafafa] outline-none"
+        className="h-[104px] w-full cursor-text rounded-control bg-transparent text-center font-display font-bold tracking-[-0.03em] tabular-nums text-start-light outline-none"
         style={{ fontSize: digits <= 3 ? 88 : digits === 4 ? 72 : 60 }}
       />
       <div
@@ -80,11 +80,11 @@ export function BudgetRuler({ value, onChange }: { value: number; onChange: (v: 
         >
           {TICKS.map((i) => (
             <span key={i} aria-hidden="true" className="relative h-10 w-0 shrink-0" style={{ marginRight: i < MAX_TICKS ? GAP : 0 }}>
-              <span className={`absolute left-0 top-1/2 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full ${i % 5 === 0 ? "h-10 bg-[#8a8a8a]" : "h-6 bg-[#555555]"}`} />
+              <span className={`absolute left-0 top-1/2 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full ${i % 5 === 0 ? "h-10 bg-start-mark" : "h-6 bg-start-mark-soft"}`} />
             </span>
           ))}
         </motion.div>
-        <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-1/2 w-1 -translate-x-1/2 rounded-full bg-[#fafafa]" />
+        <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-1/2 w-1 -translate-x-1/2 rounded-full bg-start-light" />
       </div>
     </div>
   );

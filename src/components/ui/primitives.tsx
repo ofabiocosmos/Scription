@@ -55,7 +55,7 @@ export function Button({
   return (
     <button
       type="button"
-      className={`t-button inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-[14px] px-6 disabled:cursor-not-allowed disabled:opacity-40 ${press} ${look} ${className}`}
+      className={`t-button inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-control px-6 disabled:cursor-not-allowed disabled:opacity-40 ${press} ${look} ${className}`}
       {...rest}
     />
   );
@@ -180,7 +180,7 @@ export function Toggle({ checked, onChange, label }: { checked: boolean; onChang
   );
 }
 
-const fieldBox = "field flex h-12 items-center gap-2 rounded-[14px] border border-divider bg-card px-4";
+const fieldBox = "field flex h-12 items-center gap-2 rounded-control border border-divider bg-card px-4";
 
 export function TextField({
   label,
@@ -198,7 +198,7 @@ export function TextField({
       </label>
       <div className={fieldBox} style={error ? { borderColor: "var(--danger)" } : undefined}>
         {prefix && (
-          <span aria-hidden="true" className="t-body shrink-0 text-[16px] text-text-2">
+          <span aria-hidden="true" className="t-field shrink-0 text-text-2">
             {prefix}
           </span>
         )}
@@ -206,7 +206,7 @@ export function TextField({
           id={id}
           aria-describedby={desc}
           aria-invalid={error ? true : undefined}
-          className="t-body min-w-0 flex-1 bg-transparent text-[16px] text-text outline-none placeholder:text-text-2"
+          className="t-field min-w-0 flex-1 bg-transparent text-text outline-none placeholder:text-text-2"
           {...rest}
         />
       </div>
@@ -247,7 +247,7 @@ export function DateField({
         {label}
       </label>
       <div className={`${fieldBox} relative`} style={error ? { borderColor: "var(--danger)" } : undefined}>
-        <span aria-hidden="true" className={`t-body flex-1 text-[16px] ${typing ? "invisible" : value ? "text-text" : "text-text-2"}`}>
+        <span aria-hidden="true" className={`t-field flex-1 ${typing ? "invisible" : value ? "text-text" : "text-text-2"}`}>
           {value ? fullDate(parseDate(value)) : t("Escolha a data")}
         </span>
         <input
@@ -269,7 +269,7 @@ export function DateField({
             if (/^(\d|Arrow(Up|Down|Left|Right)|Backspace|Delete)$/.test(e.key)) setTyping(true);
           }}
           onBlur={() => setTyping(false)}
-          className={`t-body absolute inset-0 size-full cursor-pointer appearance-none bg-transparent pl-4 pr-12 text-[16px] text-text outline-none [&::-webkit-calendar-picker-indicator]:hidden ${typing ? "" : "opacity-0"}`}
+          className={`t-field absolute inset-0 size-full cursor-pointer appearance-none bg-transparent pl-4 pr-12 text-text outline-none [&::-webkit-calendar-picker-indicator]:hidden ${typing ? "" : "opacity-0"}`}
         />
         <Calendar size={20} strokeWidth={1.75} aria-hidden="true" className="pointer-events-none shrink-0 text-text-2" />
       </div>
@@ -302,7 +302,7 @@ export function SelectField({
         <select
           id={id}
           aria-describedby={hint ? `${id}-hint` : undefined}
-          className="t-body h-full min-w-0 flex-1 cursor-pointer appearance-none bg-transparent pr-8 text-[16px] text-text outline-none"
+          className="t-field h-full min-w-0 flex-1 cursor-pointer appearance-none bg-transparent pr-8 text-text outline-none"
           {...rest}
         >
           {children}
